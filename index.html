@@ -1,0 +1,2179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ThePixelScale — Performance marketing for ambitious brands</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F2EFE8; --cream-2:#EAE5DA; --cream-3:#DDD6C7;
+    --ink:#0E0E10; --ink-2:#1F1F23; --ink-3:#3A3A40;
+    --mute:#5C5C63; --mute-2:#8A8A92;
+    --tang:#FF5B1F;     /* primary accent */
+    --tang-soft:#FF7A45;
+    --sage:#9FB89A;
+    --butter:#F2D43A;
+    --mauve:#C4A8B3;
+    --sky:#A9C5DD;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);font-family:'Inter',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden;overflow-x:clip}
+  ::selection{background:var(--tang);color:#fff}
+  /* Force text-presentation for arrow glyphs (iOS renders ↗ as emoji otherwise) */
+  .no-emoji,.no-emoji *{font-variant-emoji:text;font-family:'Inter',Helvetica,Arial,sans-serif}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
+  input,textarea,select{font-family:inherit}
+  .serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em}
+  .it{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400}
+  .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:500}
+
+  .container{max-width:1280px;margin:0 auto;padding:0 32px}
+
+  /* ===== Marquee ===== */
+  @keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  .marquee-track{display:flex;width:max-content;animation:marquee 44s linear infinite}
+
+  /* ===== Float anims ===== */
+  @keyframes floatA{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(10px,-16px) rotate(8deg)}}
+  @keyframes floatB{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(-12px,14px) rotate(-12deg)}}
+  @keyframes floatC{0%,100%{transform:translate(0,0)}50%{transform:translate(7px,-10px)}}
+  @keyframes spinSlow{to{transform:rotate(360deg)}}
+  @keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.4}}
+  @keyframes pulseRing{0%{transform:scale(.9);opacity:.7}100%{transform:scale(2.2);opacity:0}}
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+  /* ===== Reveal ===== */
+  .rv-line{display:block;clip-path:inset(0 -.4em -.05em 0);padding-bottom:.2em;padding-right:.05em}
+  .rv-line>span{display:inline-block;white-space:nowrap;transform:translateY(110%);transition:transform .9s cubic-bezier(.2,.7,.1,1)}
+  @media (max-width:768px){ .rv-line>span{white-space:normal} }
+  .rv-line.in>span{transform:translateY(0)}
+  .rv-word{display:inline-block;overflow:hidden;vertical-align:bottom}
+  .rv-word>span{display:inline-block;transform:translateY(110%);transition:transform .9s cubic-bezier(.2,.7,.1,1)}
+  .rv-word.in>span{transform:translateY(0)}
+  .fx{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.1,1)}
+  .fx.in{opacity:1;transform:none}
+  .fx-l{opacity:0;transform:translateX(-32px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.1,1)}
+  .fx-l.in{opacity:1;transform:none}
+  .fx-r{opacity:0;transform:translateX(32px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.1,1)}
+  .fx-r.in{opacity:1;transform:none}
+  .fx-scale{opacity:0;transform:scale(.94);transition:opacity .7s ease,transform .7s cubic-bezier(.34,1.56,.64,1)}
+  .fx-scale.in{opacity:1;transform:none}
+
+  /* ===== Page transition ===== */
+  .page{opacity:0;transform:translateY(16px);transition:opacity .35s ease,transform .35s ease}
+  .page.shown{opacity:1;transform:none}
+
+  /* ===== Nav ===== */
+  .nav-wrap{position:sticky;position:-webkit-sticky;top:0;z-index:80;padding:18px 0;transition:padding .3s ease;backdrop-filter:saturate(180%) blur(0px);-webkit-backdrop-filter:saturate(180%) blur(0px)}
+  .nav-wrap.scrolled{padding:10px 0;backdrop-filter:saturate(180%) blur(12px);-webkit-backdrop-filter:saturate(180%) blur(12px);background:rgba(242,239,232,.72)}
+  .nav-pill{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--cream);border:1px solid var(--cream-3);border-radius:999px;padding:10px 14px 10px 22px;box-shadow:0 8px 30px -20px rgba(14,14,16,.18);transition:box-shadow .35s ease, transform .35s ease}
+  .nav-wrap.scrolled .nav-pill{box-shadow:0 14px 40px -22px rgba(14,14,16,.28)}
+  .nav-links{display:flex;gap:6px}
+  .nav-link{position:relative;font-size:13px;letter-spacing:.02em;font-weight:500;padding:9px 14px;border-radius:999px;color:var(--ink-3);transition:color .25s ease, background .25s ease}
+  .nav-link:hover{color:var(--ink)}
+  .nav-link.active{background:var(--ink);color:var(--cream)}
+
+  /* ===== Magnetic CTA ===== */
+  .btn{display:inline-flex;align-items:center;gap:12px;padding:18px 26px;border-radius:999px;font-weight:600;font-size:14.5px;letter-spacing:.01em;transition:box-shadow .3s ease,background .3s ease,color .3s ease}
+  .btn-primary{background:var(--ink);color:var(--cream)}
+  .btn-primary:hover{box-shadow:0 16px 36px -14px rgba(14,14,16,.55)}
+  .btn-accent{background:var(--tang);color:#fff}
+  .btn-accent:hover{box-shadow:0 16px 36px -10px rgba(255,91,31,.55)}
+  .btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+  .btn-ghost:hover{background:var(--ink);color:var(--cream)}
+  .arrow{display:inline-block;transition:transform .35s ease}
+  .btn:hover .arrow{transform:translateX(6px)}
+
+  /* ===== Cards ===== */
+  .bento{display:grid;gap:18px}
+  .tile{position:relative;border-radius:24px;overflow:hidden;background:#fff;border:1px solid var(--cream-3);transition:transform .4s cubic-bezier(.2,.7,.1,1), box-shadow .4s ease}
+  .tile:hover{box-shadow:0 24px 50px -28px rgba(14,14,16,.35)}
+  .tile.dark{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+  .tile.tang{background:var(--tang);color:#fff;border-color:var(--tang)}
+  .tile.sage{background:var(--sage);color:var(--ink);border-color:var(--sage)}
+  .tile.mauve{background:var(--mauve);color:var(--ink);border-color:var(--mauve)}
+  .tile.butter{background:var(--butter);color:var(--ink);border-color:var(--butter)}
+  .tile.cream{background:var(--cream-2);border-color:var(--cream-3)}
+
+  /* ===== Inputs ===== */
+  .field{position:relative}
+  .field input,.field select,.field textarea{width:100%;border:0;border-bottom:1px solid var(--cream-3);background:transparent;padding:20px 0 14px;font-size:17px;color:var(--ink);outline:none;border-radius:0;appearance:none}
+  .field textarea{min-height:120px;resize:vertical}
+  .field label{position:absolute;left:0;top:20px;font-size:17px;color:var(--mute);pointer-events:none;transition:transform .3s ease,font-size .3s ease,color .3s ease}
+  .field.focused label,.field.filled label{transform:translateY(-24px);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);font-family:'IBM Plex Mono',monospace;font-weight:500}
+  .field .bar{position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.7,.1,1)}
+  .field.focused .bar,.field.filled .bar{transform:scaleX(1)}
+  .field select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 14px) 30px,calc(100% - 8px) 30px;background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:30px}
+
+  /* ===== Accordion ===== */
+  .acc-body{max-height:0;overflow:hidden;transition:max-height .55s cubic-bezier(.2,.7,.1,1)}
+  .acc.open .acc-body{max-height:420px}
+  .acc .acc-icon{transition:transform .4s ease}
+  .acc.open .acc-icon{transform:rotate(45deg)}
+
+  /* ===== Carousel ===== */
+  .car-track{display:flex;transition:transform .6s cubic-bezier(.2,.7,.1,1)}
+
+  /* ===== Hover-split chars ===== */
+  .hsplit{display:inline-block;cursor:default}
+  .hsplit .hchar{display:inline-block;transition:transform .4s cubic-bezier(.2,.7,.1,1), color .25s ease;will-change:transform}
+  .hsplit:hover .hchar{transform:translateY(-.05em)}
+  .hsplit:hover .hchar:nth-child(2n){transform:translateY(.06em)}
+  .hsplit:hover .hchar:nth-child(3n){color:var(--tang)}
+  .hsplit .hchar:hover{color:var(--tang)!important;transform:translateY(-.18em) scale(1.08)}
+
+  /* ===== Grow-underline link ===== */
+  .grow-link{position:relative;display:inline-block}
+  .grow-link::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.2,.7,.1,1)}
+  .grow-link:hover::after{transform:scaleX(1);transform-origin:left}
+
+  /* ===== Glitch reveal ===== */
+  @keyframes glitchIn{
+    0%{opacity:0;transform:translate(-4px,0) skewX(8deg)}
+    20%{opacity:.6;transform:translate(3px,-2px) skewX(-4deg)}
+    40%{opacity:.85;transform:translate(-2px,1px) skewX(2deg)}
+    100%{opacity:1;transform:none}
+  }
+  .glitch-in{animation:glitchIn .7s cubic-bezier(.2,.7,.1,1) both}
+
+  /* ===== Marquee Slow ===== */
+  @keyframes marqueeSlow{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+  .marquee-slow{display:flex;width:max-content;animation:marqueeSlow 70s linear infinite}
+
+  /* ===== Nav logo ===== */
+  .nav-logo{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;position:relative;cursor:pointer}
+  .nav-logo-dot{width:24px;height:24px;border-radius:50%;background:var(--tang);display:inline-block;flex-shrink:0}
+  .nav-logo-text{display:inline-flex;letter-spacing:.02em;position:relative}
+  .nav-logo-text .nl-ch{display:inline-block}
+  .nav-logo-text .nl-ch.b{color:var(--tang);animation:pixelBounce 1.4s cubic-bezier(.36,0,.2,1.2) infinite;will-change:transform,text-shadow}
+  .nav-logo-text .nl-ch.b:nth-child(4){animation-delay:0s}
+  .nav-logo-text .nl-ch.b:nth-child(5){animation-delay:.08s}
+  .nav-logo-text .nl-ch.b:nth-child(6){animation-delay:.16s}
+  .nav-logo-text .nl-ch.b:nth-child(7){animation-delay:.24s}
+  .nav-logo-text .nl-ch.b:nth-child(8){animation-delay:.32s}
+  @keyframes pixelBounce{
+    0%,60%,100%{transform:translateY(0);text-shadow:none}
+    25%{transform:translateY(-7px);text-shadow:0 6px 14px rgba(255,91,31,.45)}
+    40%{transform:translateY(0)}
+  }
+
+  /* ===== Footer animated logo ===== */
+  .ftr-logo-wrap{position:absolute;left:0;right:0;bottom:0;overflow-x:hidden;overflow-y:visible;pointer-events:none;user-select:none;mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%);padding-bottom:8px}
+  .ftr-logo-track{display:flex;white-space:nowrap;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(80px,15vw,220px);line-height:1.1;letter-spacing:-.02em;will-change:transform;background-image:linear-gradient(90deg,rgba(242,239,232,.08) 0%,rgba(242,239,232,.08) 35%,#FF5B1F 50%,rgba(242,239,232,.08) 65%,rgba(242,239,232,.08) 100%);background-size:50% 100%;background-repeat:repeat-x;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:ftrScroll 16s linear infinite, ftrSweep 4s linear infinite}
+  .ftr-logo-track > span{padding-right:.5em;display:inline-block}
+  .ftr-logo-dot{display:inline-block;color:#FF5B1F;-webkit-text-fill-color:#FF5B1F;margin:0 .15em;font-size:.7em;vertical-align:.2em;animation:ftrDotBlink 2s ease-in-out infinite}
+  @keyframes ftrScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @keyframes ftrSweep{0%{background-position:0% 0}100%{background-position:-200% 0}}
+  @keyframes ftrDotBlink{0%,100%{opacity:1}50%{opacity:.35}}
+  .cursor-dot{position:fixed;top:0;left:0;width:6px;height:6px;border-radius:50%;background:var(--tang);pointer-events:none;z-index:201;transform:translate3d(-100px,-100px,0);will-change:transform}
+  .cursor-ring{position:fixed;top:0;left:0;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);pointer-events:none;z-index:200;transform:translate3d(-100px,-100px,0) scale(1);transition:width .3s ease,height .3s ease,border-color .3s ease,background .3s ease;will-change:transform}
+  .cursor-ring.hover{width:60px;height:60px;background:var(--tang);border-color:var(--tang);mix-blend-mode:difference}
+  .cursor-ring.text{width:88px;height:88px;background:var(--ink);border-color:var(--ink);mix-blend-mode:difference}
+  @media (pointer:coarse){.cursor-dot,.cursor-ring{display:none}}
+  body.has-cursor{cursor:none}
+  body.has-cursor a,body.has-cursor button{cursor:none}
+  @media (pointer:coarse){body.has-cursor{cursor:auto}}
+
+  /* ===== Cursor blob hides on touch ===== */
+  @media (pointer:coarse){ .cursor-blob{display:none} }
+  @media (max-width:768px){ .show-mob{display:inline-block !important} }
+
+  /* ===== Scroll progress bar ===== */
+  .scroll-progress{position:fixed;top:0;left:0;height:2px;background:var(--tang);width:0;z-index:200;transition:width .15s linear;pointer-events:none;will-change:width}
+
+  /* ===== Mobile menu ===== */
+  .mob-overlay{position:fixed;inset:0;background:var(--ink);color:var(--cream);z-index:120;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:80px 32px;gap:18px;opacity:0;pointer-events:none;transition:opacity .35s ease}
+  .mob-overlay.open{opacity:1;pointer-events:auto}
+  .mob-link{font-family:'Instrument Serif',serif;font-style:italic;font-size:54px;letter-spacing:-.02em;opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
+  .mob-overlay.open .mob-link{opacity:1;transform:none}
+  .mob-overlay.open .mob-link:nth-child(1){transition-delay:.1s}
+  .mob-overlay.open .mob-link:nth-child(2){transition-delay:.16s}
+  .mob-overlay.open .mob-link:nth-child(3){transition-delay:.22s}
+  .mob-overlay.open .mob-link:nth-child(4){transition-delay:.28s}
+  .mob-overlay.open .mob-link:nth-child(5){transition-delay:.34s}
+  .hamburger{display:none}
+
+  /* ===== Misc ===== */
+  .label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-weight:500}
+  .chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-size:12px;font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;font-weight:500;border:1px solid currentColor}
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.4;mix-blend-mode:multiply;background-image:radial-gradient(rgba(14,14,16,.05) 1px,transparent 1px);background-size:3px 3px}
+
+  /* ===== Hero responsive ===== */
+  @media (min-width:1400px){
+    .hero-h1{font-size:144px !important}
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width:768px){
+    .container{padding:0 16px}
+    .hide-mob{display:none !important}
+    .hamburger{display:flex !important}
+    .grid-2{grid-template-columns:1fr !important;gap:14px !important}
+    .grid-3{grid-template-columns:1fr !important;gap:12px !important}
+    .grid-4{grid-template-columns:1fr 1fr !important;gap:12px !important}
+    .grid-12{grid-template-columns:repeat(2,1fr) !important;gap:12px !important;grid-auto-rows:auto !important}
+    .testi-grid{grid-template-columns:1fr !important;gap:36px !important}
+    .hdr-grid{grid-template-columns:1fr !important;gap:20px !important}
+    .bento-hero{grid-template-columns:1fr !important;grid-template-rows:auto !important;gap:18px !important;margin-top:32px !important}
+    .pad-sec{padding:48px 0 !important}
+    .pad-sec-tight{padding:24px 0 !important}
+    .h-massive{font-size:46px !important;line-height:1.0 !important}
+    .h-xl{font-size:32px !important;line-height:1.05 !important}
+    .h-lg{font-size:26px !important}
+    .stack-mob{flex-direction:column !important;align-items:flex-start !important;gap:12px !important}
+    .num-mob{font-size:52px !important}
+    .span-mob-2{grid-column:span 2 !important;grid-row:auto !important}
+    .span-mob-full{grid-column:1 / -1 !important}
+    .nav-links{display:none}
+    .tile{padding:20px !important;min-height:auto !important}
+    .svc-block-card{order:1 !important}
+    .svc-block-deliv{order:2 !important}
+    .ind-grid{grid-template-columns:1fr !important;gap:12px !important;grid-auto-rows:auto !important}
+    .ind-grid > *{height:auto !important}
+    .team-grid{grid-template-columns:1fr 1fr !important;gap:14px !important;grid-auto-rows:auto !important}
+    .team-grid > *,.team-grid > * > *{height:auto !important;min-height:auto !important}
+    .ind-tabs{display:grid !important;grid-template-columns:repeat(2,1fr) !important;flex-wrap:wrap !important;gap:8px !important;margin-bottom:24px !important}
+    .ind-tab{padding:11px 12px !important;font-size:12px !important;justify-content:center;text-align:center}
+    .ind-label-full{display:none !important}
+    .ind-label-short{display:inline !important}
+    .deco-ring{display:none !important}
+    .hide-mob-q{display:none !important}
+    .certs-sec{padding:0 0 32px !important}
+    .nav-wrap{padding:12px 0 !important}
+    .nav-pill{padding:8px 8px 8px 16px !important}
+    /* Tighten internal section heading margins */
+    section [class*='label']{margin-bottom:14px !important}
+    .pad-sec h2 + p, .pad-sec h1 + p{margin-top:16px !important}
+    /* Hero h1 sits tight on mobile */
+    section h1.h-massive{margin-top:6px !important}
+  }
+</style>
+</head>
+<body style="background-color: rgb(242, 234, 232)">
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" data-presets="env,react">
+
+
+
+
+const { useState, useEffect, useRef, useCallback } = React;
+
+/* ============================================================ HOOKS */
+function useInView(opts = { threshold: 0.18 }) {
+  const ref = useRef(null);
+  const initiallyInView = typeof document !== 'undefined' && document.visibilityState === 'hidden';
+  const [inView, setInView] = useState(initiallyInView);
+  useEffect(() => {
+    const el = ref.current;if (!el) return;
+    let done = inView;
+    const trip = () => {if (!done) {done = true;setInView(true);}};
+    const check = () => {
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      if (r.top < vh * 0.92 && r.bottom > 0) trip();
+    };
+    check();
+    const onScroll = () => check();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    let io;
+    try {
+      io = new IntersectionObserver((entries) => {for (const e of entries) if (e.isIntersecting) {trip();break;}}, opts);
+      io.observe(el);
+    } catch (e) {}
+    return () => {if (io) io.disconnect();window.removeEventListener('scroll', onScroll);window.removeEventListener('resize', onScroll);};
+  }, []);
+  return [ref, inView];
+}
+
+function useCounter(target, inView, duration = 1800) {
+  const [val, setVal] = useState(0);
+  useEffect(() => {
+    if (!inView) return;
+    let raf, start;
+    const step = (t) => {
+      if (!start) start = t;
+      const p = Math.min(1, (t - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setVal(target * eased);
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [inView, target, duration]);
+  return val;
+}
+
+/* ============================================================ PRIMITIVES */
+const Logo = ({ size = 17 }) => {
+  const word = 'thepixelscale';
+  const boldStart = 3, boldEnd = 8;
+  return (
+    <span className="nav-logo" style={{ fontSize: size }}>
+      <span className="nav-logo-dot" />
+      <span className="nav-logo-text">
+        {word.split('').map((c, i) => {
+          const bold = i >= boldStart && i < boldEnd;
+          return <span key={i} className={`nl-ch ${bold ? 'b' : ''}`} style={{ fontWeight: bold ? 800 : 300 }}>{c}</span>;
+        })}
+      </span>
+    </span>
+  );
+};
+
+
+function RevealLine({ children, delay = 0, as = 'span', className = '', style }) {
+  const [ref, inView] = useInView({ threshold: 0.2 });
+  const Tag = as;
+  return (
+    <Tag ref={ref} className={`rv-line ${inView ? 'in' : ''} ${className}`} style={style}>
+      <span style={{ transitionDelay: `${delay}ms` }}>{children}</span>
+    </Tag>);
+
+}
+
+function RevealText({ text, delay = 0, style, className }) {
+  const words = String(text).split(' ');
+  const [ref, inView] = useInView({ threshold: 0.15 });
+  return (
+    <span ref={ref} className={className} style={style}>
+      {words.map((w, i) =>
+      <React.Fragment key={i}>
+          <span className={`rv-word ${inView ? 'in' : ''}`}>
+            <span style={{ transitionDelay: `${delay + i * 60}ms` }}>{w}</span>
+          </span>
+          {i < words.length - 1 ? ' ' : ''}
+        </React.Fragment>
+      )}
+    </span>);
+
+}
+
+function FX({ children, delay = 0, kind = 'fx', as = 'div', style, className = '' }) {
+  const [ref, inView] = useInView({ threshold: 0.15 });
+  const Tag = as;
+  return (
+    <Tag ref={ref} className={`${kind} ${inView ? 'in' : ''} ${className}`} style={{ transitionDelay: `${delay}ms`, ...style }}>
+      {children}
+    </Tag>);
+
+}
+
+function MagneticButton({ children, variant = 'primary', onClick, style, className = '' }) {
+  const ref = useRef(null);
+  const [t, setT] = useState({ x: 0, y: 0 });
+  const onMove = (e) => {
+    const r = ref.current.getBoundingClientRect();
+    const cx = r.left + r.width / 2,cy = r.top + r.height / 2;
+    setT({ x: (e.clientX - cx) * 0.25, y: (e.clientY - cy) * 0.35 });
+  };
+  return (
+    <button
+      ref={ref}
+      onMouseMove={onMove}
+      onMouseLeave={() => setT({ x: 0, y: 0 })}
+      onClick={onClick}
+      className={`btn btn-${variant} ${className}`}
+      style={{ transform: `translate(${t.x}px, ${t.y}px)`, transition: 'transform .35s cubic-bezier(.2,.7,.1,1), box-shadow .3s ease, background .3s ease, color .3s ease', ...style }}>
+      
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>{children}<span className="arrow">→</span></span>
+    </button>);
+
+}
+
+function TiltCard({ children, intensity = 6, style, className = '', onClick }) {
+  const ref = useRef(null);
+  const [t, setT] = useState({ rx: 0, ry: 0 });
+  const onMove = (e) => {
+    const r = ref.current.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    setT({ rx: -py * intensity, ry: px * intensity });
+  };
+  return (
+    <div ref={ref} onMouseMove={onMove} onMouseLeave={() => setT({ rx: 0, ry: 0 })} onClick={onClick} className={className}
+    style={{ transform: `perspective(900px) rotateX(${t.rx}deg) rotateY(${t.ry}deg)`, transition: 'transform .25s ease', ...style }}>
+      {children}
+    </div>);
+
+}
+
+function RotatingWord({ words, interval = 2400, style, color = 'var(--tang)' }) {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setI((v) => (v + 1) % words.length), interval);
+    return () => clearInterval(id);
+  }, [words, interval]);
+  return (
+    <span style={{ display: 'inline-block', position: 'relative', overflow: 'hidden', height: '1.05em', verticalAlign: 'top', ...style }}>
+      <span key={i} className="it" style={{ display: 'inline-block', color, animation: 'slideUpIn .6s cubic-bezier(.2,.7,.1,1)' }}>
+        {words[i]}
+      </span>
+      <style>{`@keyframes slideUpIn{from{transform:translateY(110%);opacity:0}to{transform:translateY(0);opacity:1}}`}</style>
+    </span>);
+
+}
+
+/* Scramble text — chars randomize then settle to final, on enter view */
+const SCRAMBLE_POOL = '!<>-_\\/[]{}—=+*^?#________';
+function ScrambleText({ children, delay = 0, duration = 900, style, className }) {
+  const target = String(children);
+  const [ref, inView] = useInView({ threshold: 0.4 });
+  const [out, setOut] = useState(' '.repeat(target.length));
+  useEffect(() => {
+    if (!inView) return;
+    let raf, start;
+    const startMs = performance.now() + delay;
+    const queue = target.split('').map((_, i) => ({
+      from: SCRAMBLE_POOL[Math.floor(Math.random() * SCRAMBLE_POOL.length)],
+      to: target[i],
+      startAt: i / target.length * duration * 0.55,
+      endAt: i / target.length * duration * 0.55 + duration * 0.45
+    }));
+    const tick = (now) => {
+      const t = now - startMs;
+      if (t < 0) {raf = requestAnimationFrame(tick);return;}
+      let str = '';
+      let complete = 0;
+      for (const q of queue) {
+        if (t >= q.endAt) {str += q.to;complete++;} else
+        if (t >= q.startAt) str += SCRAMBLE_POOL[Math.floor(Math.random() * SCRAMBLE_POOL.length)];else
+        str += q.from;
+      }
+      setOut(str);
+      if (complete < queue.length) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [inView]);
+  return <span ref={ref} className={className} style={style}>{out}</span>;
+}
+
+/* Per-character hover lift — chars individually lift on cursor proximity */
+function HoverSplit({ text, style, className, color }) {
+  const chars = String(text).split('');
+  return (
+    <span className={`hsplit ${className || ''}`} style={style}>
+      {chars.map((c, i) =>
+      <span key={i} className="hchar" style={{ display: 'inline-block', transition: 'transform .35s cubic-bezier(.2,.7,.1,1), color .25s ease', willChange: 'transform', color }}>
+          {c === ' ' ? '\u00A0' : c}
+        </span>
+      )}
+    </span>);
+
+}
+
+/* Dual-ring custom cursor */
+function CustomCursor() {
+  const dotRef = useRef(null);
+  const ringRef = useRef(null);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia && window.matchMedia('(pointer:coarse)').matches) return;
+    document.body.classList.add('has-cursor');
+    let mx = -100, my = -100;
+    let rx = -100, ry = -100;
+    const onMove = (e) => { mx = e.clientX; my = e.clientY; };
+    const updateState = (e) => {
+      const t = e.target;
+      const interactive = t.closest && t.closest('a,button,[role="button"],input,textarea,select,.tile,.svc-card,.acc');
+      const text = t.closest && t.closest('h1,h2,h3,blockquote,.serif,p');
+      ringRef.current.classList.remove('hover','text');
+      if (interactive) ringRef.current.classList.add('hover');
+      else if (text) ringRef.current.classList.add('text');
+    };
+    let raf;
+    const loop = () => {
+      rx += (mx - rx) * 0.18;
+      ry += (my - ry) * 0.18;
+      if (dotRef.current) dotRef.current.style.transform = `translate3d(${mx - 3}px, ${my - 3}px, 0)`;
+      if (ringRef.current) {
+        const w = ringRef.current.offsetWidth || 36;
+        ringRef.current.style.transform = `translate3d(${rx - w/2}px, ${ry - w/2}px, 0)`;
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    window.addEventListener('mousemove', onMove, { passive: true });
+    window.addEventListener('mouseover', updateState, { passive: true });
+    raf = requestAnimationFrame(loop);
+    return () => {
+      document.body.classList.remove('has-cursor');
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseover', updateState);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return (
+    <React.Fragment>
+      <div ref={ringRef} className="cursor-ring" />
+      <div ref={dotRef} className="cursor-dot" />
+    </React.Fragment>
+  );
+}
+
+/* Cursor blob — follows pointer with easing, blend-mode soft difference */
+function CursorBlob() {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    // Disable on touch / small screens
+    if (window.matchMedia && window.matchMedia('(pointer:coarse)').matches) return;
+    let mx = window.innerWidth / 2,my = window.innerHeight / 2;
+    let cx = mx,cy = my;
+    let raf;
+    const onMove = (e) => {mx = e.clientX;my = e.clientY;};
+    const loop = () => {
+      cx += (mx - cx) * 0.12;
+      cy += (my - cy) * 0.12;
+      if (ref.current) ref.current.style.transform = `translate3d(${cx - 24}px, ${cy - 24}px, 0)`;
+      raf = requestAnimationFrame(loop);
+    };
+    window.addEventListener('mousemove', onMove, { passive: true });
+    raf = requestAnimationFrame(loop);
+    return () => {window.removeEventListener('mousemove', onMove);cancelAnimationFrame(raf);};
+  }, []);
+  return (
+    <div ref={ref} aria-hidden="true" style={{
+      position: 'fixed', top: 0, left: 0, width: 48, height: 48, borderRadius: '50%',
+      background: 'var(--tang)', pointerEvents: 'none', zIndex: 5,
+      mixBlendMode: 'difference', opacity: .85, transition: 'width .25s ease, height .25s ease'
+    }} />);
+
+}
+
+/* ============================================================ NAV + FOOTER + WA */
+function Nav({ page, setPage, scrolled, mobOpen, setMobOpen }) {
+  const links = [['home', 'Home'], ['services', 'Services'], ['cases', 'Work'], ['about', 'About'], ['contact', 'Contact']];
+  return (
+    <>
+      <div className={`nav-wrap ${scrolled ? 'scrolled' : ''}`}>
+        <div className="container">
+          <div className="nav-pill">
+            <a href="#" onClick={(e) => {e.preventDefault();setPage('home');}}><Logo /></a>
+            <div className="nav-links">
+              {links.map(([k, l]) =>
+              <a key={k} href="#" onClick={(e) => {e.preventDefault();setPage(k);}} className={`nav-link ${page === k ? 'active' : ''}`}>{l}</a>
+              )}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <button className="hamburger" onClick={() => setMobOpen(true)} style={{ display: 'none', flexDirection: 'column', gap: 5, padding: '10px 12px', borderRadius: 999, border: '1px solid var(--cream-3)' }}>
+                <span style={{ display: 'block', width: 18, height: 1.5, background: 'var(--ink)' }} />
+                <span style={{ display: 'block', width: 18, height: 1.5, background: 'var(--ink)' }} />
+              </button>
+              <button onClick={() => setPage('contact')} className="hide-mob" style={{ background: 'var(--ink)', color: 'var(--cream)', padding: '10px 18px', borderRadius: 999, fontSize: 13, fontWeight: 600, display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+                Start a project <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--tang)', display: 'inline-block' }} />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className={`mob-overlay ${mobOpen ? 'open' : ''}`}>
+        <button onClick={() => setMobOpen(false)} style={{ position: 'absolute', top: 24, right: 24, color: 'var(--cream)', fontSize: 34, fontWeight: 200 }}>×</button>
+        {links.map(([k, l]) =>
+        <a key={k} href="#" className="mob-link" onClick={(e) => {e.preventDefault();setPage(k);setMobOpen(false);window.scrollTo(0, 0);}}>{l}.</a>
+        )}
+      </div>
+    </>);
+
+}
+
+function Footer({ setPage }) {
+  return (
+    <footer style={{ background: 'var(--ink)', color: 'var(--cream)', position: 'relative', overflow: 'hidden', padding: '120px 0 36px' }}>
+      <div className="container">
+        <div style={{ fontSize: 'clamp(56px, 10vw, 132px)', lineHeight: .95, letterSpacing: '-.03em', fontWeight: 300, maxWidth: 1200 }} className="h-massive">
+          Let's <RotatingWord words={['scale', 'build', 'grow', 'dominate']} color="var(--tang)" /> incredible<br />
+          brands <span className="it" style={{ color: 'var(--sage)' }}>together.</span>
+        </div>
+
+        <div className="grid-4" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: 40, marginTop: 100, paddingTop: 50, borderTop: '1px solid #2a2a2e' }}>
+          <div>
+            <div className="label" style={{ color: '#5e5e64', marginBottom: 14 }}>Studio</div>
+            <div style={{ fontSize: 17, lineHeight: 1.6, fontWeight: 300 }}>
+              <Logo size={17} /><br />Bangalore — Silk Board<br />Mon–Fri · 10AM–7PM IST
+            </div>
+          </div>
+          <div>
+            <div className="label" style={{ color: '#5e5e64', marginBottom: 14 }}>Contact</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 15, fontWeight: 300 }}>
+              <a href="mailto:hello@thepixelscale.com">hello@thepixelscale.com</a>
+              <a href="#" onClick={(e) => {e.preventDefault();setPage('contact');window.scrollTo(0, 0);}}>Book a call →</a>
+            </div>
+          </div>
+          <div>
+            <div className="label" style={{ color: '#5e5e64', marginBottom: 14 }}>Social</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 15, fontWeight: 300 }}>
+              <a href="#">LinkedIn <span className="no-emoji">{'\u2197\uFE0E'}</span></a><a href="#">Instagram <span className="no-emoji">{'\u2197\uFE0E'}</span></a><a href="#">X / Twitter <span className="no-emoji">{'\u2197\uFE0E'}</span></a><a href="#">YouTube <span className="no-emoji">{'\u2197\uFE0E'}</span></a>
+            </div>
+          </div>
+          <div>
+            <div className="label" style={{ color: '#5e5e64', marginBottom: 14 }}>Navigate</div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 15, fontWeight: 300 }}>
+              <a href="#" onClick={(e) => {e.preventDefault();setPage('home');window.scrollTo(0, 0);}}>Home</a>
+              <a href="#" onClick={(e) => {e.preventDefault();setPage('services');window.scrollTo(0, 0);}}>Services</a>
+              <a href="#" onClick={(e) => {e.preventDefault();setPage('cases');window.scrollTo(0, 0);}}>Work</a>
+              <a href="#" onClick={(e) => {e.preventDefault();setPage('about');window.scrollTo(0, 0);}}>About</a>
+            </div>
+          </div>
+        </div>
+
+        <div className="stack-mob" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 60, paddingTop: 24, borderTop: '1px solid #2a2a2e', fontSize: 12, color: '#6e6e74', letterSpacing: '.04em' }}>
+          <div>© 2026 ThePixelScale — engineered at Silk Board, Bangalore.</div>
+          <div style={{ display: 'flex', gap: 22 }}><span>Privacy</span><span>Terms</span><span>Sitemap</span></div>
+        </div>
+      </div>
+      <div aria-hidden="true" className="ftr-logo-wrap">
+        <div className="ftr-logo-track">
+          <span>thepixelscale <span className="ftr-logo-dot">•</span> </span>
+          <span>thepixelscale <span className="ftr-logo-dot">•</span> </span>
+          <span>thepixelscale <span className="ftr-logo-dot">•</span> </span>
+          <span>thepixelscale <span className="ftr-logo-dot">•</span> </span>
+        </div>
+      </div>
+    </footer>);
+
+}
+
+function WhatsApp() {
+  const [hover, setHover] = useState(false);
+  return (
+    <a href="https://wa.me/919999999999" target="_blank" rel="noopener noreferrer"
+    onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+    style={{ position: 'fixed', right: 22, bottom: 22, zIndex: 90, width: 56, height: 56, borderRadius: '50%', background: '#25D366', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: hover ? '0 14px 30px -8px rgba(37,211,102,.7)' : '0 8px 20px -8px rgba(0,0,0,.4)', transform: hover ? 'scale(1.1)' : 'scale(1)', transition: 'transform .3s ease, box-shadow .3s ease' }}
+    aria-label="Chat on WhatsApp">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff">
+        <path d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 0 1 8.413 3.488 11.82 11.82 0 0 1 3.48 8.413c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z" />
+      </svg>
+      {hover && <div style={{ position: 'absolute', right: 70, top: '50%', transform: 'translateY(-50%)', background: 'var(--ink)', color: 'var(--cream)', padding: '8px 14px', borderRadius: 10, fontSize: 13, whiteSpace: 'nowrap' }}>Chat with us</div>}
+    </a>);
+
+}
+
+/* ============================================================ HOME */
+function PlatformTicker({ tone = 'dark' }) {
+  const items = ['Google Ads', 'Meta Ads', 'Amazon Ads', 'LinkedIn Ads', 'YouTube Ads', 'PPC', 'Social Media'];
+  const dup = [...items, ...items, ...items];
+  const dark = tone === 'dark';
+  return (
+    <div style={{ background: dark ? 'var(--ink)' : 'var(--cream)', color: dark ? 'var(--cream)' : 'var(--ink)', padding: '34px 0', overflow: 'hidden', borderTop: `1px solid ${dark ? '#2a2a2e' : 'var(--cream-3)'}`, borderBottom: `1px solid ${dark ? '#2a2a2e' : 'var(--cream-3)'}` }}>
+      <div className="marquee-track">
+        {dup.map((it, i) =>
+        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 48, paddingRight: 48 }}>
+            <span className="it" style={{ fontSize: 42, lineHeight: 1, color: i % 6 === 2 ? 'var(--tang)' : 'inherit' }}>{it}</span>
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: dark ? 'var(--tang)' : 'var(--ink)', flexShrink: 0 }} />
+          </div>
+        )}
+      </div>
+    </div>);
+
+}
+
+function Hero({ setPage }) {
+  const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const onMove = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setMouse({ x: (e.clientX - r.left) / r.width - 0.5, y: (e.clientY - r.top) / r.height - 0.5 });
+  };
+  return (
+    <section onMouseMove={onMove} className="hero-section" style={{ position: 'relative', padding: '24px 0 60px', overflow: 'hidden' }}>
+      <div className="container" style={{ position: 'relative' }}>
+        {/* Top row: badge + meta */}
+        <div className="stack-mob" style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', marginBottom: 24 }}>
+          <FX>
+            <div className="chip" style={{ background: '#fff', color: 'var(--ink)', borderColor: 'var(--cream-3)' }}>
+              <span style={{ position: 'relative', width: 8, height: 8 }}>
+                <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: '#25D366', animation: 'pulseDot 1.6s ease-in-out infinite' }} />
+                <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: '#25D366', animation: 'pulseRing 1.6s ease-out infinite' }} />
+              </span>
+              Now Accepting · Projects (June 2026)
+            </div>
+          </FX>
+        </div>
+
+        {/* Headline */}
+        <h1 className="h-massive hero-h1" style={{ margin: '4px 0 0', fontSize: 'clamp(56px, 8vw, 132px)', lineHeight: .92, letterSpacing: '-.04em', fontWeight: 300, maxWidth: 1280 }}>
+          <RevealLine delay={0}>Your next</RevealLine>
+          <RevealLine delay={120}><HoverSplit text="chapter" className="it" style={{ color: 'var(--tang)' }} /> of growth,</RevealLine>
+          <RevealLine delay={240}>powered <span style={{ fontWeight: 800 }}>by ads.</span></RevealLine>
+        </h1>
+
+        {/* Subline + CTA row in bento */}
+        <div className="bento-hero" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 24, marginTop: 40 }}>
+          <FX delay={400} style={{ alignSelf: 'end' }}>
+            <p style={{ fontSize: 21, lineHeight: 1.5, color: 'var(--ink-3)', maxWidth: 560, fontWeight: 400, margin: 0 }}>
+              Performance marketing across Google, Meta, Amazon, LinkedIn & YouTube — engineered to scale your <span className="it" style={{ color: "var(--tang)", fontWeight: 700 }}>brand</span>, not just your spend.
+            </p>
+            <div style={{ marginTop: 32, display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
+              <MagneticButton variant="primary" onClick={() => {setPage('contact');window.scrollTo(0, 0);}}>Book a strategy call</MagneticButton>
+              <MagneticButton variant="ghost" onClick={() => {setPage('cases');window.scrollTo(0, 0);}}>See the work</MagneticButton>
+            </div>
+            <div style={{ marginTop: 30, display: 'flex', alignItems: 'center', gap: 14, color: 'var(--mute)', fontSize: 13 }}>
+              <div style={{ display: 'flex' }}>
+                {['LC', 'CS', 'AS', 'SK'].map((s, i) => {
+                  const bg = ['var(--ink)', 'var(--tang)', 'var(--sage)', 'var(--mauve)'][i];
+                  const fg = i < 2 ? '#fff' : 'var(--ink)';
+                  return <div key={i} style={{ width: 34, height: 34, borderRadius: '50%', background: bg, color: fg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700, marginLeft: i ? -10 : 0, border: '2px solid var(--cream)' }}>{s}</div>;
+                })}
+              </div>
+              <span>Trusted by <strong style={{ color: 'var(--ink)' }}>150+ brands</strong> across India</span>
+            </div>
+          </FX>
+          <FX delay={500} kind="fx-r">
+            <div className="tile dark" style={{ padding: 32, minHeight: 280, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', borderRadius: 28 }}>
+              <div>
+                <div className="label" style={{ color: '#82827e' }}>This quarter</div>
+                <div className="it" style={{ fontSize: 64, lineHeight: 1, marginTop: 16, color: 'var(--cream)' }}>
+                  ₹4.2<span style={{ color: 'var(--tang)' }}>Cr</span>
+                </div>
+                <div style={{ fontSize: 14, color: '#a3a3a8', marginTop: 10 }}>Tracked ad revenue, April 2026</div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginTop: 24, paddingTop: 24, borderTop: '1px solid #2a2a2e' }}>
+                <div><div className="label" style={{ color: '#82827e' }}>Avg ROAS</div><div className="serif" style={{ fontSize: 32, marginTop: 6 }}>3.8<span style={{ fontSize: 18 }}>x</span></div></div>
+                <div><div className="label" style={{ color: '#82827e' }}>Active brands</div><div className="serif" style={{ fontSize: 32, marginTop: 6 }}>150+</div></div>
+              </div>
+            </div>
+          </FX>
+        </div>
+      </div>
+
+      {/* Floating shapes */}
+      <div aria-hidden="true" className="hide-mob" style={{ position: 'absolute', top: '18%', right: '4%', pointerEvents: 'none', transform: `translate(${mouse.x * -20}px, ${mouse.y * -20}px)`, transition: 'transform .5s ease' }}>
+        <div style={{ width: 96, height: 96, borderRadius: '50%', background: 'var(--tang)', animation: 'floatA 11s ease-in-out infinite' }} />
+      </div>
+      <div aria-hidden="true" className="hide-mob" style={{ position: 'absolute', bottom: '12%', left: '-3%', pointerEvents: 'none', transform: `translate(${mouse.x * 30}px, ${mouse.y * 30}px)`, transition: 'transform .5s ease' }}>
+        <svg width="180" height="180" viewBox="0 0 180 180" style={{ animation: 'spinSlow 80s linear infinite' }}>
+          <circle cx="90" cy="90" r="88" fill="none" stroke="var(--ink)" strokeWidth="1" strokeDasharray="2 6" />
+          <circle cx="90" cy="90" r="60" fill="none" stroke="var(--sage)" strokeWidth="1" />
+        </svg>
+      </div>
+    </section>);
+
+}
+
+function HomeServices({ setPage }) {
+  const items = [
+  { name: 'Meta Ads', desc: 'Facebook & Instagram — awareness to revenue.', tone: 'tang', big: true },
+  { name: 'YouTube Ads', desc: 'Pre-roll · Bumper · Discovery', tone: 'cream' },
+  { name: 'Google Ads', desc: 'Search · Shopping · PMax', tone: 'butter' },
+  { name: 'Amazon Ads', desc: 'Sponsored · DSP', tone: 'cream' },
+  { name: 'LinkedIn', desc: 'B2B lead gen · ABM', tone: 'sage' },
+  { name: 'Website Building', desc: 'Conversion-built landing pages & funnels.', tone: 'mauve', big: true },
+  { name: 'Social Organic', desc: 'Always-on content, owned channels.', tone: 'butter' }];
+
+  return (
+    <section className="pad-sec" style={{ padding: '140px 0' }}>
+      <div className="container">
+        <div className="stack-mob" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 40, marginBottom: 60 }}>
+          <div>
+            <FX><div className="label" style={{ marginBottom: 18 }}>(01) — Services</div></FX>
+            <h2 className="h-xl" style={{ margin: 0, fontSize: 'clamp(48px, 7vw, 96px)', lineHeight: .98, letterSpacing: '-.035em', fontWeight: 300, maxWidth: 900 }}>
+              <RevealLine>Six disciplines.</RevealLine>
+              <RevealLine delay={120}>One <span className="it" style={{ color: 'var(--tang)' }}>system</span>.</RevealLine>
+            </h2>
+          </div>
+          <FX delay={250} style={{ maxWidth: 380, color: 'var(--ink-3)', fontSize: 16, lineHeight: 1.55 }}>
+            Built to compound — every channel reinforces the next. Pick one, or run the full funnel.
+          </FX>
+        </div>
+
+        {/* Bento grid */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(12, 1fr)', gridAutoRows: 'minmax(180px, auto)', gap: 18 }} className="grid-12">
+          {items.map((s, i) => {
+            const spans = [
+            { c: 'span 5', r: 'span 2' }, // Meta big
+            { c: 'span 4', r: 'span 1' }, // YouTube
+            { c: 'span 3', r: 'span 1' }, // Google
+            { c: 'span 4', r: 'span 1' }, // Amazon
+            { c: 'span 3', r: 'span 1' }, // LinkedIn
+            { c: 'span 7', r: 'span 2' }, // Website Building big
+            { c: 'span 5', r: 'span 1' } // Social Organic
+            ];
+            const sp = spans[i];
+            const big = s.big;
+            return (
+              <FX key={s.name} delay={i * 80} className="span-mob-2" style={{ gridColumn: sp.c, gridRow: sp.r }}>
+                <TiltCard intensity={4} className={`tile ${s.tone}`} style={{ padding: big ? 36 : 28, height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', cursor: 'pointer' }} onClick={() => {setPage('services');window.scrollTo(0, 0);}}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14 }}>
+                    <span className="label" style={{ color: s.tone === 'tang' ? 'rgba(255,255,255,.7)' : 'rgba(14,14,16,.55)' }}>0{i + 1}</span>
+                    <span className="no-emoji" style={{ fontSize: 18, opacity: .7 }}>{'\u2197\uFE0E'}</span>
+                  </div>
+                  <div>
+                    <h3 className="serif" style={{ margin: 0, fontSize: big ? 56 : 32, lineHeight: 1, letterSpacing: '-.02em' }}>{s.name}</h3>
+                    <p style={{ marginTop: big ? 16 : 10, fontSize: big ? 17 : 14, opacity: .75, maxWidth: 380 }}>{s.desc}</p>
+                  </div>
+                </TiltCard>
+              </FX>);
+
+          })}
+        </div>
+      </div>
+    </section>);
+
+}
+
+function TrustMetrics() {
+  const [ref, inView] = useInView({ threshold: 0.3 });
+  const metrics = [
+  { val: 150, suf: '+', label: 'Brands scaled', tone: 'cream' },
+  { val: 50, suf: 'Cr+', pre: '₹', label: 'Ad spend managed', tone: 'tang' },
+  { val: 3.8, suf: 'x', label: 'Average ROAS', decimal: 1, tone: 'sage' },
+  { val: 12, suf: '+', label: 'Industries served', tone: 'butter' }];
+
+  return (
+    <section ref={ref} className="pad-sec" style={{ padding: '140px 0', background: 'var(--ink)', color: 'var(--cream)', position: 'relative' }}>
+      <div className="container">
+        <div className="stack-mob" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 70, gap: 40 }}>
+          <div>
+            <FX><div className="label" style={{ color: '#82827e', marginBottom: 20 }}>(02) — Numbers, not narratives</div></FX>
+            <h2 className="h-xl" style={{ margin: 0, fontSize: 'clamp(44px, 6vw, 84px)', lineHeight: 1, letterSpacing: '-.035em', fontWeight: 300 }}>
+              <RevealLine>The math <span className="it" style={{ color: 'var(--tang)' }}>works.</span></RevealLine>
+            </h2>
+          </div>
+          <FX delay={200} style={{ fontSize: 13, color: '#a3a3a8', maxWidth: 320, textAlign: 'right' }} className="hide-mob">
+            Updated April 2026 — across active retainer engagements.
+          </FX>
+        </div>
+
+        <div className="grid-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 18 }}>
+          {metrics.map((m, i) =>
+          <Metric key={i} m={m} inView={inView} delay={i * 120} />
+          )}
+        </div>
+      </div>
+    </section>);
+
+}
+function Metric({ m, inView, delay }) {
+  const v = useCounter(m.val, inView, 1800);
+  const formatted = m.decimal ? v.toFixed(m.decimal) : Math.floor(v);
+  const isTang = m.tone === 'tang';
+  const bg = { cream: 'var(--cream)', tang: 'var(--tang)', sage: 'var(--sage)', butter: 'var(--butter)' }[m.tone];
+  const fg = isTang ? '#fff' : 'var(--ink)';
+  return (
+    <div style={{ borderRadius: 24, padding: '32px 28px', background: bg, color: fg, minHeight: 240, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', position: 'relative', overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', top: 18, left: 24 }} className="label">{`0${Math.floor(delay / 120) + 1}`}</div>
+      <div style={{ position: 'absolute', top: 18, right: 24, fontSize: 14 }}>↑</div>
+      <div className="num-mob" style={{ fontSize: 'clamp(40px,6.2vw,104px)', lineHeight: .9, letterSpacing: '-.04em', fontFamily: 'Instrument Serif, serif', fontWeight: 400, whiteSpace: 'nowrap' }}>
+        {m.pre || ''}{formatted}{m.suf}
+      </div>
+      <div style={{ fontSize: 14, opacity: .75, letterSpacing: '.02em' }}>{m.label}</div>
+    </div>);
+
+}
+
+function FeaturedTestimonial() {
+  const reviews = [
+  {
+    i: 'RK', name: 'Rohan Krishnan', role: 'Head of Growth · LuxeCart',
+    hi: 'rebuilt',
+    pre: "ThePixelScale didn't just run our ads — they",
+    post: "the way we think about growth. In 90 days our ROAS doubled and we shut down three agencies.",
+    metrics: [['+102%', 'ROAS lift'], ['62%', 'CPA cut'], ['90d', 'Time to scale']]
+  },
+  {
+    i: 'PR', name: 'Priya Rao', role: 'CMO · Northstar Beauty',
+    hi: 'attribution leaks',
+    pre: "Their team caught",
+    post: "our last agency hid for two years. ROAS jumped from 2.1x to 4.4x in a single quarter — clean, attributed, repeatable.",
+    metrics: [['4.4x', 'Blended ROAS'], ['+110%', 'Revenue lift'], ['28d', 'Time to value']]
+  },
+  {
+    i: 'AK', name: 'Arjun Kapoor', role: 'Founder · Reform Athletic',
+    hi: 'operators',
+    pre: "They run our paid like",
+    post: ", not vendors. Weekly calls feel like product reviews — sharp, honest, focused on what actually moves revenue.",
+    metrics: [['3.6x', 'Meta ROAS'], ['−48%', 'CAC'], ['12mo', 'Retainer renewed']]
+  }];
+
+  const [idx, setIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return;
+    const id = setInterval(() => setIdx((v) => (v + 1) % reviews.length), 15000);
+    return () => clearInterval(id);
+  }, [paused, reviews.length]);
+  const r = reviews[idx];
+
+  // Swipe handling for mobile
+  const touchStart = useRef(null);
+  const onTouchStart = (e) => { touchStart.current = e.touches[0].clientX; setPaused(true); };
+  const onTouchEnd = (e) => {
+    if (touchStart.current == null) return;
+    const dx = e.changedTouches[0].clientX - touchStart.current;
+    if (Math.abs(dx) > 50) {
+      if (dx < 0) setIdx((v) => (v + 1) % reviews.length);
+      else setIdx((v) => (v - 1 + reviews.length) % reviews.length);
+    }
+    touchStart.current = null;
+    setTimeout(() => setPaused(false), 300);
+  };
+
+  return (
+    <section className="pad-sec" style={{ padding: '160px 0', position: 'relative', overflow: 'hidden' }}
+    onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+    onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div className="container" style={{ position: 'relative' }}>
+        <div className="grid-2 testi-grid" style={{ display: 'grid', gridTemplateColumns: '.6fr 1fr', gap: 80, alignItems: 'flex-start' }}>
+          <div>
+            <div className="stack-mob" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+              <div className="label">(03) — Said the client</div>
+              {/* Mobile-only swipe hint */}
+              <div className="show-mob mono" style={{ display: 'none', fontSize: 11, color: 'var(--mute)', letterSpacing: '.12em' }}>← SWIPE →</div>
+            </div>
+            <div className="it" style={{ fontSize: 96, lineHeight: .6, color: 'var(--tang)' }}>"</div>
+            <div key={`m-${idx}`} className="rev-fade" style={{ marginTop: 28, display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--ink)', color: 'var(--cream)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 18, flexShrink: 0 }}>{r.i}</div>
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 16 }}>{r.name}</div>
+                <div style={{ fontSize: 13, color: 'var(--mute)' }}>{r.role}</div>
+                <div style={{ fontSize: 12, color: 'var(--tang)', letterSpacing: '.3em', marginTop: 4 }}>★★★★★</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <blockquote key={`q-${idx}`} className="serif rev-fade" style={{ margin: 0, fontSize: 'clamp(28px, 4vw, 48px)', lineHeight: 1.25, letterSpacing: '-.015em', fontWeight: 400 }}>
+              {r.pre} <span className="it" style={{ color: 'var(--tang)' }}>{r.hi}</span> {r.post}
+            </blockquote>
+            <div key={`s-${idx}`} className="rev-fade" style={{ marginTop: 48, display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 24 }}>
+              {r.metrics.map((m, i) =>
+              <div key={i} style={{ paddingTop: 24, borderTop: '1px solid var(--cream-3)' }}>
+                  <div className="serif" style={{ fontSize: 42, lineHeight: 1 }}>{m[0]}</div>
+                  <div style={{ marginTop: 8, fontSize: 13, color: 'var(--mute)' }}>{m[1]}</div>
+                </div>
+              )}
+            </div>
+
+            {/* Pagination + autoplay progress */}
+            <div style={{ marginTop: 64, display: 'flex', alignItems: 'center', gap: 18 }}>
+              {reviews.map((_, i) =>
+              <button key={i} onClick={() => setIdx(i)}
+              style={{ position: 'relative', width: i === idx ? 64 : 24, height: 2, background: i === idx ? 'transparent' : 'var(--cream-3)', transition: 'width .45s cubic-bezier(.2,.7,.1,1), background .35s ease', border: 0, padding: 0, cursor: 'pointer', overflow: 'hidden' }}
+              aria-label={`Review ${i + 1}`}>
+                  {i === idx &&
+                <span key={`bar-${idx}-${paused}`} style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: '100%', background: 'var(--ink)', transformOrigin: 'left', animation: paused ? 'none' : 'autoFill 15s linear forwards' }} />
+                }
+                </button>
+              )}
+              <span className="mono" style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--mute)' }}>{String(idx + 1).padStart(2, '0')} / {String(reviews.length).padStart(2, '0')}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <style>{`
+        @keyframes revFade { from { opacity:0; transform: translateY(10px) } to { opacity:1; transform:none } }
+        .rev-fade { animation: revFade .55s cubic-bezier(.2,.7,.1,1) both }
+        @keyframes autoFill { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+      `}</style>
+    </section>);
+
+}
+
+function CTABanner({ setPage }) {
+  return (
+    <section className="pad-sec" style={{ padding: '40px 0 140px' }}>
+      <div className="container">
+        <div className="tile tang" style={{ padding: '90px 60px', position: 'relative', overflow: 'hidden', borderRadius: 32 }}>
+          <div className="stack-mob" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 40, position: 'relative', zIndex: 2 }}>
+            <div>
+              <FX>
+                <div className="label" style={{ color: 'rgba(255,255,255,.7)', marginBottom: 18 }}>(04) — Next step</div>
+              </FX>
+              <h2 className="h-massive" style={{ margin: 0, fontSize: 'clamp(48px, 8vw, 120px)', lineHeight: 1.05, letterSpacing: '-.035em', fontWeight: 300, color: '#fff' }}>
+                <RevealLine>Ready to <span className="it">scale</span><span className="hide-mob-q no-emoji">?</span></RevealLine>
+              </h2>
+              <FX delay={200}>
+                <p style={{ fontSize: 18, color: 'rgba(255,255,255,.85)', maxWidth: 480, marginTop: 24 }}>
+                  A free 30-minute audit. Channel-by-channel. We'll tell you exactly where the leaks are.
+                </p>
+              </FX>
+            </div>
+            <FX delay={250} kind="fx-r">
+              <MagneticButton variant="primary" onClick={() => {setPage('contact');window.scrollTo(0, 0);}}>Book your free audit</MagneticButton>
+            </FX>
+          </div>
+          <div aria-hidden="true" className="deco-ring hide-mob" style={{ position: 'absolute', right: -40, bottom: -40, width: 280, height: 280, borderRadius: '50%', border: '1px solid rgba(255,255,255,.25)', pointerEvents: 'none' }} />
+          <div aria-hidden="true" style={{ position: 'absolute', right: 40, top: 40, fontSize: 'clamp(60px, 10vw, 140px)', color: 'rgba(255,255,255,.1)', fontFamily: 'Instrument Serif, serif', fontStyle: 'italic', lineHeight: 1, pointerEvents: 'none' }}>↗</div>
+        </div>
+      </div>
+    </section>);
+
+}
+
+function HomePage({ setPage }) {
+  return (
+    <>
+      <Hero setPage={setPage} />
+      <PlatformTicker tone="dark" />
+      <HomeServices setPage={setPage} />
+      <TrustMetrics />
+      <FeaturedTestimonial />
+      <CTABanner setPage={setPage} />
+    </>);
+
+}
+
+/* ============================================================ SERVICES PAGE */
+function ServicesPage() {
+  const blocks = [
+  { name: 'Meta Ads', short: 'Facebook · Instagram', tone: 'tang',
+    desc: 'Facebook & Instagram from awareness to conversion — creative-led, audience-engineered.',
+    deliv: [
+    ['Audience segmentation & lookalikes', 'First-party, lookalike, and interest stacking.'],
+    ['Creative A/B/C testing', 'Weekly creative refresh on a structured cadence.'],
+    ['Full-funnel retargeting', 'Sequenced messaging from cold → repeat buyer.']]
+  },
+  { name: 'YouTube Ads', short: 'Pre-roll · Bumper · Discovery', tone: 'mauve',
+    desc: 'Video advertising that builds brand and drives action — without the agency markup.',
+    deliv: [
+    ['Pre-roll, bumper & discovery', 'Format-matched creative for each ad slot.'],
+    ['Custom audiences & remarketing', 'Behavioral + affinity + custom intent layers.'],
+    ['Video creative & scripting', 'Hook-first scripting tested in 10s, 15s, 30s cuts.']]
+  },
+  { name: 'Google Ads & PPC', short: 'Search · Shopping · PMax', tone: 'butter',
+    desc: 'Search, Shopping, Display, Performance Max — built around your unit economics, not vanity metrics.',
+    deliv: [
+    ['Campaign architecture & keyword strategy', 'Mapped to buyer intent and product margin.'],
+    ['Smart bidding & budget optimization', 'Daily pacing with portfolio-level signal modeling.'],
+    ['Conversion tracking & attribution', 'Server-side, GA4-native, fully consent-compliant.']]
+  },
+  { name: 'Amazon Ads', short: 'Sponsored · DSP', tone: 'cream',
+    desc: 'Sponsored Products, Brands, Display, DSP — for marketplace dominance and margin.',
+    deliv: [
+    ['Listing optimization & keywords', 'SEO-first listings paired with ad-side intent capture.'],
+    ['ACOS reduction & bid management', 'Daypart bidding tuned to your category dynamics.'],
+    ['Sponsored Brand storefronts', 'Branded storefronts that compound discovery.']]
+  },
+  { name: 'LinkedIn Marketing', short: 'B2B · ABM · InMail', tone: 'sage',
+    desc: 'B2B lead generation at scale — built for long, considered sales cycles.',
+    deliv: [
+    ['Lead gen forms with CRM sync', 'Native lead forms piped to your CRM in real time.'],
+    ['Account-based marketing', 'Named-account lists, role-based exclusions.'],
+    ['Sponsored InMail sequences', 'Personalized outreach with reply-rate guarantees.']]
+  },
+  { name: 'Website Building', short: 'Landing pages · Funnels · Sites', tone: 'mauve',
+    desc: 'Conversion-built websites and landing pages — engineered for paid traffic, speed, and SEO.',
+    deliv: [
+    ['Conversion landing pages', 'Built around ad creative & user intent. A/B-ready.'],
+    ['Webflow / Shopify / Next.js builds', 'Stack matched to your team’s tools and ambitions.'],
+    ['CRO & analytics instrumentation', 'Heatmaps, GA4 events, server-side tracking baked in.']]
+  },
+  { name: 'Social Media Organic', short: 'Owned · Always-on · Community', tone: 'butter',
+    desc: 'Organic growth across platforms — strategy, content, community, all in.',
+    deliv: [
+    ['Monthly content calendar', 'Platform-native formats, no recycled assets.'],
+    ['Community management', 'Response SLAs measured in hours, not days.'],
+    ['Performance analytics', 'Monthly review against revenue, not reach.']]
+  }];
+
+
+  return (
+    <>
+      {/* Header */}
+      <section style={{ padding: '40px 0 100px', position: 'relative', overflow: 'hidden' }}>
+        <div className="container">
+          <FX><div className="label" style={{ marginBottom: 30 }}>Services / 01–07</div></FX>
+          <div className="hdr-grid" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 60, alignItems: 'center' }}>
+            <div>
+              <h1 className="h-massive" style={{ margin: 0, fontSize: 'clamp(56px, 9vw, 144px)', lineHeight: .92, letterSpacing: '-.04em', fontWeight: 300 }}>
+                <RevealLine>Growth <span className="it" style={{ color: 'var(--tang)' }}>levers</span></RevealLine>
+                <RevealLine delay={120}>to build your</RevealLine>
+                <RevealLine delay={240}><span style={{ fontWeight: 800 }}>momentum.</span></RevealLine>
+              </h1>
+            </div>
+
+            {/* Right-side editorial card — desktop only */}
+            <FX delay={250} kind="fx-r" className="hide-mob">
+              <div style={{ background: 'var(--ink)', color: 'var(--cream)', borderRadius: 24, padding: '30px 28px 26px', position: 'relative', overflow: 'hidden' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 22 }}>
+                  <div className="label" style={{ color: '#82827e' }}>Service index</div>
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--tang)', position: 'relative' }}>
+                    <span style={{ position: 'absolute', inset: -2, borderRadius: '50%', border: '1px solid var(--tang)', animation: 'pulseRing 1.8s ease-out infinite' }} />
+                  </span>
+                </div>
+                <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 0 }}>
+                  {[
+                  ['01', 'Meta Ads'], ['02', 'YouTube Ads'], ['03', 'Google Ads & PPC'],
+                  ['04', 'Amazon Ads'], ['05', 'LinkedIn Marketing'], ['06', 'Website Building'], ['07', 'Social Organic']].
+                  map(([n, l], i) =>
+                  <li key={n} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderTop: i ? '1px solid #2a2a2e' : 'none', fontSize: 14 }}>
+                      <span style={{ display: 'flex', gap: 14, alignItems: 'baseline' }}>
+                        <span className="mono" style={{ color: '#6e6e74', fontSize: 11 }}>{n}</span>
+                        <span style={{ color: 'var(--cream)' }}>{l}</span>
+                      </span>
+                      <span style={{ color: '#6e6e74', fontSize: 14 }}>→</span>
+                    </li>
+                  )}
+                </ol>
+              </div>
+            </FX>
+          </div>
+          <div className="grid-2" style={{ marginTop: 60, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 60, alignItems: 'flex-end' }}>
+            <FX delay={300}>
+              <p style={{ margin: 0, fontSize: 20, color: 'var(--ink-3)', lineHeight: 1.5, maxWidth: 560 }}>
+                Full-funnel advertising and the websites behind them — owned by senior strategists, not account managers.
+              </p>
+            </FX>
+            <FX delay={400} style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              {['Search', 'Social', 'Marketplace', 'Video', 'B2B', 'Web', 'Organic'].map((t) =>
+              <span key={t} style={{ padding: '8px 16px', background: 'var(--cream-2)', borderRadius: 999, fontSize: 13, fontFamily: 'IBM Plex Mono, monospace', fontWeight: 500 }}>{t}</span>
+              )}
+            </FX>
+          </div>
+        </div>
+      </section>
+
+      {/* Service blocks — magazine spread style */}
+      {blocks.map((b, i) =>
+      <ServiceBlock key={b.name} block={b} index={i} flip={i % 2 === 1} />
+      )}
+
+      <ProcessTimeline />
+    </>);
+
+}
+
+function ServiceBlock({ block, index, flip }) {
+  const toneBg = { tang: 'var(--tang)', cream: 'var(--cream-2)', butter: 'var(--butter)', sage: 'var(--sage)', mauve: 'var(--mauve)' }[block.tone];
+  const toneFg = block.tone === 'tang' ? '#fff' : 'var(--ink)';
+  return (
+    <section style={{ padding: '30px 0' }}>
+      <div className="container">
+        <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: flip ? '1fr .9fr' : '.9fr 1fr', gap: 24, alignItems: 'stretch' }}>
+          {/* Visual card */}
+          <FX kind={flip ? 'fx-r' : 'fx-l'} className="svc-block-card" style={{ order: flip ? 2 : 1 }}>
+            <div className="tile" style={{ background: toneBg, color: toneFg, padding: '48px 44px', borderRadius: 28, minHeight: 380, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', position: 'relative', overflow: 'hidden' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <div className="label" style={{ color: block.tone === 'tang' ? 'rgba(255,255,255,.7)' : 'rgba(14,14,16,.6)' }}>{block.short}</div>
+                <div className="serif" style={{ fontSize: 120, lineHeight: .7, opacity: .18, letterSpacing: '-.04em' }}>0{index + 1}</div>
+              </div>
+              <div>
+                <h2 className="serif" style={{ margin: 0, fontSize: 'clamp(40px, 5vw, 72px)', lineHeight: .95, letterSpacing: '-.025em' }}>
+                  {block.name}
+                </h2>
+                <p style={{ marginTop: 20, fontSize: 17, lineHeight: 1.5, opacity: .8, maxWidth: 380, margin: 0, paddingTop: 20 }}>
+                  {block.desc}
+                </p>
+              </div>
+            </div>
+          </FX>
+
+          {/* Deliverables */}
+          <FX kind={flip ? 'fx-l' : 'fx-r'} className="svc-block-deliv" style={{ order: flip ? 1 : 2 }}>
+            <div style={{ padding: '10px 6px 10px', height: '100%' }}>
+              <div className="label" style={{ marginBottom: 30 }}>Key deliverables</div>
+              <div>
+                {block.deliv.map((d, j) =>
+                <FX key={j} delay={120 + j * 120} style={{ display: 'grid', gridTemplateColumns: '40px 1fr', gap: 24, padding: '22px 0', borderTop: '1px solid var(--cream-3)' }}>
+                    <div className="mono" style={{ fontSize: 13 }}>{String(j + 1).padStart(2, '0')}</div>
+                    <div>
+                      <div style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-.01em' }}>{d[0]}</div>
+                      <div style={{ marginTop: 8, fontSize: 15, color: 'var(--ink-3)', lineHeight: 1.5 }}>{d[1]}</div>
+                    </div>
+                  </FX>
+                )}
+              </div>
+            </div>
+          </FX>
+        </div>
+      </div>
+    </section>);
+
+}
+
+function ProcessTimeline() {
+  const steps = [
+  ['Discovery', 'We audit your funnel, accounts, and competitive surface — top to bottom.', 'tang'],
+  ['Strategy', 'A 30/60/90 plan with platform mix, budget allocation, and KPI framework.', 'sage'],
+  ['Launch', 'Campaigns shipped in 14 days — built right, instrumented end-to-end.', 'butter'],
+  ['Optimize', 'Weekly rituals, creative refresh, and quarterly strategic reviews.', 'mauve']];
+
+  return (
+    <section className="pad-sec" style={{ padding: '100px 0 120px' }}>
+      <div className="container">
+        <div className="stack-mob" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 40, marginBottom: 60 }}>
+          <div>
+            <FX><div className="label" style={{ marginBottom: 22 }}>(07) — The process</div></FX>
+            <h2 className="h-xl" style={{ margin: 0, fontSize: 'clamp(44px, 6vw, 84px)', lineHeight: 1, letterSpacing: '-.035em', fontWeight: 300 }}>
+              <RevealLine>What that</RevealLine>
+              <RevealLine delay={120}>actually <span className="it" style={{ color: 'var(--tang)' }}>looks like.</span></RevealLine>
+            </h2>
+          </div>
+        </div>
+
+        <div className="grid-4" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gridAutoRows: '1fr', gap: 18 }}>
+          {steps.map((s, i) => {
+            const bg = { tang: 'var(--tang)', sage: 'var(--sage)', butter: 'var(--butter)', mauve: 'var(--mauve)' }[s[2]];
+            const fg = s[2] === 'tang' ? '#fff' : 'var(--ink)';
+            return (
+              <FX key={s[0]} kind="fx-scale" delay={i * 150} style={{ height: '100%' }}>
+                <div style={{ background: bg, color: fg, borderRadius: 24, padding: '40px 28px', height: '100%', minHeight: 300, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', position: 'relative' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ width: 44, height: 44, borderRadius: '50%', border: `1px solid ${fg}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: 13 }}>0{i + 1}</div>
+                    {i < 3 && <span style={{ fontSize: 20, opacity: .5 }}>→</span>}
+                  </div>
+                  <div>
+                    <h3 className="serif" style={{ margin: 0, fontSize: 36, lineHeight: 1, letterSpacing: '-.02em' }}>{s[0]}</h3>
+                    <p style={{ marginTop: 12, fontSize: 14, opacity: .78, lineHeight: 1.55 }}>{s[1]}</p>
+                  </div>
+                </div>
+              </FX>);
+
+          })}
+        </div>
+      </div>
+    </section>);
+
+}
+
+/* ============================================================ CASE STUDIES PAGE */
+function CasesPage() {
+  return (
+    <>
+      <section style={{ padding: '40px 0 50px' }}>
+        <div className="container">
+          <FX><div className="label" style={{ marginBottom: 30 }}>Selected work · 2025—26</div></FX>
+          <div className="hdr-grid" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 60, alignItems: 'center' }}>
+            <div>
+              <h1 className="h-massive" style={{ margin: 0, fontSize: 'clamp(56px, 9vw, 144px)', lineHeight: .92, letterSpacing: '-.04em', fontWeight: 300 }}>
+                <RevealLine>Results that</RevealLine>
+                <RevealLine delay={120}><span className="it" style={{ color: 'var(--tang)' }}>speak</span> for</RevealLine>
+                <RevealLine delay={240}>themselves.</RevealLine>
+              </h1>
+              <FX delay={350}>
+                <p style={{ marginTop: 28, fontSize: 20, color: 'var(--ink-3)', lineHeight: 1.5, maxWidth: 580, marginBottom: 0 }}>
+                  Real campaigns. Real numbers. Real growth — pulled directly from live engagements.
+                </p>
+              </FX>
+            </div>
+
+            {/* Right-side editorial card: live stats — desktop only */}
+            <FX delay={300} kind="fx-r" className="hide-mob">
+              <div style={{ background: 'var(--tang)', color: '#fff', borderRadius: 24, padding: '30px 30px 26px', position: 'relative', overflow: 'hidden' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+                  <div className="label" style={{ color: 'rgba(255,255,255,.75)' }}>Live · Apr 2026</div>
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#fff', boxShadow: '0 0 0 4px rgba(255,255,255,.25)', animation: 'pulseDot 1.6s ease-in-out infinite' }} />
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  {[
+                  ['Active engagements', '42', 'live'],
+                  ['Ad spend this quarter', '₹14.8Cr', 'tracked'],
+                  ['Avg blended ROAS', '3.9x', 'rolling 90d'],
+                  ['Industries served', '7', 'sectors']].
+                  map(([k, v, sub], i) =>
+                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', paddingBottom: 14, borderBottom: i < 3 ? '1px solid rgba(255,255,255,.2)' : 'none' }}>
+                      <div>
+                        <div style={{ fontSize: 13, opacity: .85 }}>{k}</div>
+                        <div className="mono" style={{ fontSize: 10, opacity: .6, letterSpacing: '.12em', textTransform: 'uppercase', marginTop: 2 }}>{sub}</div>
+                      </div>
+                      <div className="serif" style={{ fontSize: 30, lineHeight: 1, letterSpacing: '-.02em' }}>{v}</div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </FX>
+          </div>
+        </div>
+      </section>
+
+      <IndustryShowcase />
+      <DeliverablesSection />
+      <TestimonialCarousel />
+      <PlatformBadges />
+    </>);
+
+}
+
+function FeaturedCase() {
+  const results = [
+  'Scaled Google Ads ROAS to 4.2x in 90 days',
+  '62% reduction in CPA across Meta',
+  '3x revenue growth in 6 months',
+  'Cross-platform retargeting engine (Meta + Google + YouTube)',
+  'Launched Amazon channel generating ₹12L / month'];
+
+  const deliverables = [
+  'Weekly performance dashboard — channel, campaign, creative',
+  'Server-side attribution with GA4 + CRM integration',
+  'Monthly creative refresh: 30+ static, 8 motion assets',
+  'Quarterly business review with growth forecast'];
+
+  return (
+    <section className="pad-sec" style={{ padding: '60px 0 140px' }}>
+      <div className="container">
+        <div style={{ background: 'var(--ink)', color: 'var(--cream)', borderRadius: 32, padding: '60px 56px', position: 'relative', overflow: 'hidden' }}>
+          <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: '.85fr 1fr', gap: 80, alignItems: 'flex-start' }}>
+            <div>
+              <FX>
+                <span style={{ display: 'inline-block', border: '1px solid var(--tang)', color: 'var(--tang)', borderRadius: 999, padding: '7px 16px', fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase', fontWeight: 600 }}>
+                  E-Commerce · D2C
+                </span>
+              </FX>
+              <h2 className="h-xl serif" style={{ margin: '24px 0 24px', fontSize: 'clamp(56px, 10vw, 144px)', fontStyle: 'italic', fontWeight: 400, lineHeight: .92, letterSpacing: '-.03em', color: 'var(--cream)' }}>
+                <HoverSplit text="LuxeCart." />
+              </h2>
+              <FX delay={200}>
+                <p style={{ fontSize: 18, color: '#bbbbbf', maxWidth: 380, lineHeight: 1.55, margin: 0 }}>
+                  A premium D2C apparel brand stuck at 1.6x blended ROAS — leaking spend across three agencies with no shared attribution layer.
+                </p>
+              </FX>
+              <FX delay={350} style={{ marginTop: 50, padding: '24px 28px', background: '#1a1a1d', borderRadius: 18, borderLeft: '3px solid var(--tang)' }}>
+                <div className="serif" style={{ fontSize: 20, lineHeight: 1.45, color: 'var(--cream)' }}>
+                  "We doubled revenue while cutting our agency footprint by two-thirds."
+                </div>
+                <div style={{ marginTop: 14, fontSize: 13, color: '#82827e' }}>Rohan Krishnan · Head of Growth</div>
+              </FX>
+            </div>
+            <div>
+              <FX>
+                <div className="label" style={{ color: '#82827e', marginBottom: 32 }}>Results / 90 days</div>
+              </FX>
+              <div>
+                {results.map((r, i) =>
+                <FX key={i} delay={i * 130} style={{ display: 'flex', gap: 24, padding: '22px 0', borderTop: '1px solid #2a2a2e' }}>
+                    <svg width="22" height="22" viewBox="0 0 22 22" style={{ flexShrink: 0, marginTop: 4 }}>
+                      <circle cx="11" cy="11" r="10" fill="none" stroke="var(--tang)" strokeWidth="1" />
+                      <path d="M6 11 L9.5 14.5 L16 8" fill="none" stroke="var(--tang)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <div style={{ fontSize: 18, fontWeight: 400, letterSpacing: '-.005em', lineHeight: 1.4, color: 'var(--cream)' }}>{r}</div>
+                  </FX>
+                )}
+              </div>
+              <FX delay={results.length * 130}>
+                <div className="label" style={{ color: '#82827e', marginTop: 48, marginBottom: 20 }}>What we shipped</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }} className="grid-2">
+                  {deliverables.map((d, i) =>
+                  <div key={i} style={{ padding: '16px 18px', background: '#1a1a1d', borderRadius: 14, fontSize: 13.5, lineHeight: 1.45, color: '#cfcfd2', display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                      <span style={{ color: 'var(--tang)', flexShrink: 0, marginTop: 2 }}>—</span>{d}
+                    </div>
+                  )}
+                </div>
+              </FX>
+            </div>
+          </div>
+          <div aria-hidden="true" className="deco-ring hide-mob" style={{ position: 'absolute', right: -80, bottom: -80, width: 280, height: 280, borderRadius: '50%', border: '1px solid rgba(255,255,255,.06)', pointerEvents: 'none' }} />
+        </div>
+      </div>
+    </section>);
+
+}
+
+function IndustryShowcase() {
+  const industries = [
+  { id: 'ecom', label: 'E‑commerce & D2C', short: 'E‑commerce', tone: 'tang',
+    blurb: 'Apparel, beauty, F&B, home — from first sale to repeat-revenue engine.',
+    projects: [
+    { name: 'LuxeCart', tag: 'Apparel · D2C', tone: 'cream',
+      metrics: [['4.2x', 'Google ROAS'], ['62%', 'CPA reduction'], ['₹12L/mo', 'Amazon revenue']],
+      deliv: ['Weekly performance dashboard', 'Channel-wise revenue attribution', 'Monthly creative refresh report'] },
+    { name: 'Verdant Tea', tag: 'F&B · D2C', tone: 'sage',
+      metrics: [['−50%', 'CAC'], ['3.1x', 'Meta ROAS'], ['+88%', 'Repeat purchase']],
+      deliv: ['Customer cohort report', 'Repeat-purchase funnel analysis', 'Lookalike audience playbook'] },
+    { name: 'Northstar Beauty', tag: 'Beauty · D2C', tone: 'mauve',
+      metrics: [['4.4x', 'Blended ROAS'], ['+102%', 'Revenue lift'], ['28d', 'Time to scale']],
+      deliv: ['Attribution leak audit', 'Daily MMM-lite snapshot', 'Weekly ad-account QBR'] }]
+  },
+  { id: 'saas', label: 'SaaS & B2B', short: 'SaaS / B2B', tone: 'sage',
+    blurb: 'Long sales cycles, complex buying committees — measurable pipeline, not vanity reach.',
+    projects: [
+    { name: 'CloudSync', tag: 'DevOps · B2B SaaS', tone: 'cream',
+      metrics: [['+200%', 'Qualified leads'], ['−45%', 'Cost per lead'], ['3x', 'Demo bookings']],
+      deliv: ['MQL→SQL conversion report', 'LinkedIn ABM dashboard', 'Pipeline attribution by channel'] },
+    { name: 'Linklayer Software', tag: 'API · B2B SaaS', tone: 'tang',
+      metrics: [['3x', 'Pipeline value'], ['−31%', 'CAC payback'], ['18%', 'Reply rate']],
+      deliv: ['Account-based reporting', 'InMail copy testing log', 'Quarterly buyer-journey review'] }]
+  },
+  { id: 'realestate', label: 'Real Estate', short: 'Real Estate', tone: 'butter',
+    blurb: 'High-ticket, high-trust buying — site visits, qualified walk-ins, sealed bookings.',
+    projects: [
+    { name: 'DwellSpace', tag: 'Premium homes · Bangalore', tone: 'cream',
+      metrics: [['8.4x', 'Site-visit ROAS'], ['−40%', 'Cost per visit'], ['₹4.2Cr', 'Attributed bookings']],
+      deliv: ['Site-visit conversion dashboard', 'Locality-wise ad spend report', 'CRM-synced lead quality scoring'] },
+    { name: 'Oakridge Townships', tag: 'Plotted dev · South India', tone: 'mauve',
+      metrics: [['+165%', 'Walk-ins / month'], ['1.9%', 'Lead-to-visit'], ['₹12.5L', 'CPL→Booking ratio']],
+      deliv: ['Weekly walk-in tracker', 'Hot-zone heatmap', 'Quarterly absorption analysis'] }]
+  },
+  { id: 'health', label: 'Healthcare & Wellness', short: 'Healthcare', tone: 'sage',
+    blurb: 'Trust-first marketing — patient acquisition, clinic footfall, and tele-health funnels.',
+    projects: [
+    { name: 'VitalBloom Clinics', tag: 'Dermatology · Multi-city', tone: 'tang',
+      metrics: [['+220%', 'Patient bookings'], ['−55%', 'Cost per appointment'], ['82%', 'Show-up rate']],
+      deliv: ['Booking funnel report', 'Clinic-wise CAC breakdown', 'Calendar-sync analytics'] },
+    { name: 'MindEase', tag: 'Mental wellness · App', tone: 'mauve',
+      metrics: [['4.6x', 'In-app ROAS'], ['+140%', 'Trial starts'], ['28%', 'Trial→Paid']],
+      deliv: ['Cohort retention report', 'Trial conversion analytics', 'Creative fatigue audit'] }]
+  },
+  { id: 'edu', label: 'Education & EdTech', short: 'Education', tone: 'mauve',
+    blurb: 'High-intent enrollment funnels — from awareness to fee-paid, with full attribution.',
+    projects: [
+    { name: 'Lumen Academy', tag: 'K–12 · Online', tone: 'cream',
+      metrics: [['+185%', 'Enrollments'], ['−48%', 'Cost per lead'], ['5.8x', 'Course ROAS']],
+      deliv: ['Enrollment funnel dashboard', 'Course-wise CAC report', 'Re-engagement sequence analytics'] },
+    { name: 'NextLeap', tag: 'Career upskilling', tone: 'butter',
+      metrics: [['3.4x', 'Trial ROAS'], ['+92%', 'Demo attendance'], ['₹1.1Cr', 'Attributed revenue']],
+      deliv: ['Cohort enrollment report', 'Trial→Pay funnel', 'Webinar-source attribution'] }]
+  },
+  { id: 'fashion', label: 'Fashion & Apparel', short: 'Fashion', tone: 'butter',
+    blurb: 'Seasonal drops, hype cycles, and trend-driven demand — from first-purchase to repeat-customer engine.',
+    projects: [
+    { name: 'Maison Indu', tag: 'Premium apparel · D2C', tone: 'mauve',
+      metrics: [['5.8x', 'Drop ROAS'], ['+220%', 'New customers'], ['₹6.4Cr', 'Launch revenue']],
+      deliv: ['Drop-day performance dashboard', 'Influencer-source attribution', 'Inventory↔ad-spend pacing report'] },
+    { name: 'Loomline', tag: 'Athleisure · D2C', tone: 'sage',
+      metrics: [['4.2x', 'Blended ROAS'], ['−41%', 'Cost per sale'], ['+98%', 'Repeat purchase']],
+      deliv: ['Customer cohort retention', 'Channel-wise revenue attribution', 'Creative fatigue audit'] }]
+  }];
+
+  const [active, setActive] = useState(0);
+  const ind = industries[active];
+
+  return (
+    <section className="pad-sec" style={{ padding: '60px 0 140px' }}>
+      <div className="container">
+        <div className="stack-mob" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 32, marginBottom: 40 }}>
+          <div>
+            <FX><div className="label" style={{ marginBottom: 18 }}>(02) — Industries we serve</div></FX>
+            <h2 className="h-xl" style={{ margin: 0, fontSize: 'clamp(40px, 6vw, 80px)', lineHeight: 1.02, letterSpacing: '-.035em', fontWeight: 300 }}>
+              <RevealLine>Pick an <span className="it" style={{ color: 'var(--tang)' }}>industry.</span></RevealLine>
+            </h2>
+          </div>
+          <FX delay={200} style={{ fontSize: 13, color: 'var(--mute)', maxWidth: 300 }} className="hide-mob">
+            Real engagements. Each project includes the key metrics that moved the business and the reports we ship.
+          </FX>
+        </div>
+
+        {/* Industry tabs */}
+        <div className="ind-tabs" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 40 }}>
+          {industries.map((it, i) =>
+          <button key={it.id} onClick={() => setActive(i)}
+          className="ind-tab"
+          style={{
+            padding: '12px 20px', borderRadius: 999, fontSize: 13.5, fontWeight: 500, letterSpacing: '.01em',
+            border: '1px solid ' + (i === active ? 'var(--ink)' : 'var(--cream-3)'),
+            background: i === active ? 'var(--ink)' : 'transparent',
+            color: i === active ? 'var(--cream)' : 'var(--ink)',
+            transition: 'all .3s ease', cursor: 'pointer'
+          }}>
+            
+              <span className="mono" style={{ fontSize: 11, opacity: .6, marginRight: 8 }}>0{i + 1}</span>
+              <span className="ind-label-full">{it.label}</span>
+              <span className="ind-label-short" style={{ display: 'none' }}>{it.short}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Industry blurb */}
+        <FX key={`blurb-${active}`}>
+          <p style={{ marginTop: 0, marginBottom: 32, fontSize: 18, color: 'var(--ink-3)', maxWidth: 680, lineHeight: 1.5 }}>{ind.blurb}</p>
+        </FX>
+
+        {/* Projects */}
+        <div className="ind-grid" style={{ display: 'grid', gridTemplateColumns: ind.projects.length === 3 ? 'repeat(3,1fr)' : 'repeat(2,1fr)', gridAutoRows: '1fr', gap: 18 }}>
+          {ind.projects.map((p, i) => {
+            const bg = { tang: 'var(--tang)', sage: 'var(--sage)', butter: 'var(--butter)', mauve: 'var(--mauve)', cream: 'var(--cream-2)' }[p.tone];
+            const fg = p.tone === 'tang' ? '#fff' : 'var(--ink)';
+            const lineCol = p.tone === 'tang' ? 'rgba(255,255,255,.18)' : 'rgba(14,14,16,.12)';
+            return (
+              <FX key={`${ind.id}-${p.name}`} delay={i * 120} style={{ height: '100%' }}>
+                <TiltCard intensity={4} style={{ background: bg, color: fg, padding: '26px 26px 28px', borderRadius: 24, height: '100%', display: 'flex', flexDirection: 'column', gap: 22 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <span style={{ padding: '6px 12px', background: p.tone === 'tang' ? 'rgba(255,255,255,.18)' : 'rgba(14,14,16,.08)', borderRadius: 999, fontSize: 11, letterSpacing: '.14em', textTransform: 'uppercase', fontWeight: 600 }}>{p.tag}</span>
+                    <span className="no-emoji" style={{ fontSize: 16 }}>{'\u2197\uFE0E'}</span>
+                  </div>
+                  <h3 className="serif" style={{ margin: 0, fontSize: 'clamp(32px, 4.2vw, 56px)', letterSpacing: '-.025em', lineHeight: 1 }}>{p.name}</h3>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 10, borderTop: `1px solid ${lineCol}`, paddingTop: 14 }}>
+                    {p.metrics.map((m, j) =>
+                    <div key={j}>
+                        <div className="serif" style={{ fontSize: 'clamp(22px,2.6vw,30px)', lineHeight: 1, letterSpacing: '-.02em' }}>{m[0]}</div>
+                        <div style={{ marginTop: 4, fontSize: 11, opacity: .7, lineHeight: 1.3 }}>{m[1]}</div>
+                      </div>
+                    )}
+                  </div>
+                  <div style={{ paddingTop: 14, borderTop: `1px solid ${lineCol}`, marginTop: 'auto' }}>
+                    <div className="mono" style={{ fontSize: 10, letterSpacing: '.16em', textTransform: 'uppercase', opacity: .7, marginBottom: 10 }}>Deliverables</div>
+                    <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      {p.deliv.map((d, k) =>
+                      <li key={k} style={{ fontSize: 13.5, lineHeight: 1.45, opacity: .92, display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                          <span style={{ opacity: .55, flexShrink: 0 }}>—</span>{d}
+                        </li>
+                      )}
+                    </ul>
+                  </div>
+                </TiltCard>
+              </FX>);
+
+          })}
+        </div>
+      </div>
+    </section>);
+
+}
+
+function _UnusedSecondaryCases() {
+  const items = [
+  { tag: 'SaaS · B2B', name: 'CloudSync', tone: 'sage', metrics: [['+200%', 'Qualified leads'], ['−45%', 'Cost per lead'], ['3x', 'Demo bookings']] },
+  { tag: 'Lifestyle · Local', name: 'Aura Studios', tone: 'mauve', metrics: [['+180%', 'Brand awareness'], ['5.1x', 'Meta ROAS'], ['2M+', 'YouTube views']] }];
+
+  return (
+    <section className="pad-sec" style={{ padding: '40px 0 140px' }}>
+      <div className="container">
+        <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+          {items.map((c, i) => {
+            const bg = { sage: 'var(--sage)', mauve: 'var(--mauve)' }[c.tone];
+            return (
+              <FX key={c.name} delay={i * 150}>
+                <TiltCard intensity={5} style={{ background: bg, color: 'var(--ink)', padding: '48px 44px', borderRadius: 28, minHeight: 420, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ padding: '7px 14px', background: 'rgba(14,14,16,.1)', borderRadius: 999, fontSize: 11, letterSpacing: '.16em', textTransform: 'uppercase', fontWeight: 600 }}>{c.tag}</span>
+                    <span className="no-emoji" style={{ fontSize: 18 }}>{'\u2197\uFE0E'}</span>
+                  </div>
+                  <div>
+                    <h3 className="serif" style={{ margin: 0, fontSize: 'clamp(48px, 6vw, 84px)', letterSpacing: '-.03em', lineHeight: .95 }}>{c.name}</h3>
+                    <div style={{ marginTop: 36, display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 18, borderTop: '1px solid rgba(14,14,16,.15)', paddingTop: 24 }}>
+                      {c.metrics.map((m, j) =>
+                      <div key={j}>
+                          <div className="serif" style={{ fontSize: 36, lineHeight: 1, letterSpacing: '-.02em' }}>{m[0]}</div>
+                          <div style={{ marginTop: 6, fontSize: 12, color: 'var(--ink-3)' }}>{m[1]}</div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </TiltCard>
+              </FX>);
+
+          })}
+        </div>
+      </div>
+    </section>);
+
+}
+
+function DeliverablesSection() {
+  const items = [
+  { kind: 'Reports', tone: 'tang', title: 'Weekly Performance Report',
+    body: 'Channel · campaign · creative breakdown. Revenue attribution, MoM trends, and a written narrative of what changed and why.' },
+  { kind: 'Dashboards', tone: 'sage', title: 'Live Attribution Dashboard',
+    body: 'Server-side GA4 + CRM-synced. Track CAC, ROAS, and pipeline value in real time across every channel.' },
+  { kind: 'Strategy', tone: 'butter', title: 'Quarterly Business Review',
+    body: '90-day retrospective with a forward-looking plan. Budget mix, channel forecast, and the next quarter\'s growth bets.' },
+  { kind: 'Creative', tone: 'mauve', title: 'Monthly Creative Refresh',
+    body: '30+ static, 6–8 motion assets per month. Hook-tested, format-matched per platform, briefed by performance signals.' },
+  { kind: 'Audience', tone: 'cream', title: 'First-Party Audience Engine',
+    body: 'CRM lookalikes, cohort segmentation, retention pools. Activated across Meta, Google, YouTube, LinkedIn.' },
+  { kind: 'Ops', tone: 'tang', title: 'Slack War-Room + QBR',
+    body: 'Direct Slack channel with your strategist. Weekly stand-ups. Quarterly executive review with leadership.' }];
+
+  return (
+    <section className="pad-sec" style={{ padding: '40px 0 120px' }}>
+      <div className="container">
+        <div className="stack-mob" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 32, marginBottom: 50 }}>
+          <div>
+            <FX><div className="label" style={{ marginBottom: 18 }}>(03) — Every engagement</div></FX>
+            <h2 className="h-xl" style={{ margin: 0, fontSize: 'clamp(40px, 6vw, 80px)', lineHeight: 1.02, letterSpacing: '-.035em', fontWeight: 300 }}>
+              <RevealLine>What you <span className="it" style={{ color: 'var(--tang)' }}>actually</span></RevealLine>
+              <RevealLine delay={120}>get.</RevealLine>
+            </h2>
+          </div>
+          <FX delay={200} className="hide-mob" style={{ maxWidth: 320, fontSize: 14, color: 'var(--mute)', lineHeight: 1.55 }}>
+            Standard deliverables included in every retainer — no upsells, no surprises, no “that’s an extra line item.”
+          </FX>
+        </div>
+
+        <div className="grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gridAutoRows: '1fr', gap: 18 }}>
+          {items.map((it, i) => {
+            const bg = { tang: 'var(--tang)', sage: 'var(--sage)', butter: 'var(--butter)', mauve: 'var(--mauve)', cream: 'var(--cream-2)' }[it.tone];
+            const fg = it.tone === 'tang' ? '#fff' : 'var(--ink)';
+            const lineCol = it.tone === 'tang' ? 'rgba(255,255,255,.22)' : 'rgba(14,14,16,.14)';
+            return (
+              <FX key={it.title} delay={i * 100} style={{ height: '100%' }}>
+                <TiltCard intensity={4} style={{ background: bg, color: fg, padding: '38px 34px', borderRadius: 22, height: '100%', minHeight: 320, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span className="mono" style={{ fontSize: 12, letterSpacing: '.16em', textTransform: 'uppercase', opacity: .75 }}>{it.kind}</span>
+                    <span className="mono" style={{ fontSize: 12, opacity: .5 }}>0{i + 1}/06</span>
+                  </div>
+                  <div>
+                    <h3 className="serif" style={{ margin: 0, fontSize: 'clamp(30px, 3.2vw, 42px)', lineHeight: 1.05, letterSpacing: '-.02em' }}>{it.title}</h3>
+                    <p style={{ marginTop: 14, fontSize: 16.5, lineHeight: 1.55, opacity: .85 }}>{it.body}</p>
+                  </div>
+                </TiltCard>
+              </FX>);
+
+          })}
+        </div>
+
+        {/* Slow marquee */}
+        <div style={{ marginTop: 70, overflow: 'hidden', borderTop: '1px solid var(--cream-3)', borderBottom: '1px solid var(--cream-3)', padding: '24px 0' }}>
+          <div className="marquee-slow">
+            {[...Array(2)].flatMap((_, r) => ['Strategy', 'Creative', 'Reporting', 'Attribution', 'Optimization', 'Community', 'Brand', 'Performance']).map((w, i) =>
+            <span key={i} className="it" style={{ fontSize: 48, lineHeight: 1, paddingRight: 48, color: i % 3 === 0 ? 'var(--tang)' : 'var(--ink-2)' }}>{w} <span style={{ color: 'var(--cream-3)' }}>·</span></span>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>);
+
+}
+
+function TestimonialCarousel() {
+  const data = [
+  { i: 'PR', name: 'Priya Rao', role: 'CMO', co: 'Northstar Beauty', tone: 'cream', q: 'Their team caught attribution leaks our last agency hid for two years. ROAS jumped from 2.1x to 4.4x in one quarter.' },
+  { i: 'AK', name: 'Arjun Kapoor', role: 'Founder', co: 'Reform Athletic', tone: 'sage', q: 'They run our paid like operators, not vendors. Weekly calls feel like product reviews — sharp, honest, focused on what moves.' },
+  { i: 'SM', name: 'Sneha Mehta', role: 'Head of Growth', co: 'Verdant Tea', tone: 'butter', q: 'They built a creative testing engine that out-performs every internal hire we tried. Three months in, we cut our CAC in half.' },
+  { i: 'VI', name: 'Vikram Iyer', role: 'CEO', co: 'Linklayer Software', tone: 'mauve', q: 'B2B is hard. They cracked LinkedIn for us — qualified pipeline 3x in 6 months, all measurable, all attributed.' },
+  { i: 'AN', name: 'Anika Nair', role: 'Marketing Director', co: 'Atelier Home', tone: 'cream', q: 'I have worked with five performance agencies. ThePixelScale is the only one that understood our margin model before pitching ideas.' }];
+
+  const [idx, setIdx] = useState(0);
+  const [autoplay, setAutoplay] = useState(true);
+  useEffect(() => {
+    if (!autoplay) return;
+    const id = setInterval(() => setIdx((v) => (v + 1) % data.length), 9500);
+    return () => clearInterval(id);
+  }, [autoplay, data.length]);
+
+  // Swipe handling for mobile
+  const touchStart = useRef(null);
+  const onTouchStart = (e) => { touchStart.current = e.touches[0].clientX; setAutoplay(false); };
+  const onTouchEnd = (e) => {
+    if (touchStart.current == null) return;
+    const dx = e.changedTouches[0].clientX - touchStart.current;
+    if (Math.abs(dx) > 50) {
+      if (dx < 0) setIdx((v) => (v + 1) % data.length);
+      else setIdx((v) => (v - 1 + data.length) % data.length);
+    }
+    touchStart.current = null;
+  };
+
+  return (
+    <section className="pad-sec" style={{ padding: '40px 0 140px' }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <div className="container">
+        <div className="stack-mob" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 50 }}>
+          <div>
+            <FX><div className="label" style={{ marginBottom: 18 }}>(04) — Words from founders</div></FX>
+            <h2 className="h-xl" style={{ margin: 0, fontSize: 'clamp(40px, 6vw, 80px)', lineHeight: 1, letterSpacing: '-.035em', fontWeight: 300 }}>
+              <RevealLine>What clients <span className="it" style={{ color: 'var(--tang)' }}>say.</span></RevealLine>
+            </h2>
+          </div>
+          <div style={{ display: 'flex', gap: 12 }}>
+            <button onClick={() => {setAutoplay(false);setIdx((idx - 1 + data.length) % data.length);}}
+            style={{ width: 54, height: 54, borderRadius: '50%', border: '1px solid var(--ink)', fontSize: 18, transition: 'background .3s, color .3s' }}
+            onMouseEnter={(e) => {e.currentTarget.style.background = 'var(--ink)';e.currentTarget.style.color = 'var(--cream)';}}
+            onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';e.currentTarget.style.color = 'var(--ink)';}}
+            aria-label="Previous">←</button>
+            <button onClick={() => {setAutoplay(false);setIdx((idx + 1) % data.length);}}
+            style={{ width: 54, height: 54, borderRadius: '50%', border: '1px solid var(--ink)', fontSize: 18 }}
+            onMouseEnter={(e) => {e.currentTarget.style.background = 'var(--ink)';e.currentTarget.style.color = 'var(--cream)';}}
+            onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';e.currentTarget.style.color = 'var(--ink)';}}
+            aria-label="Next">→</button>
+          </div>
+        </div>
+
+        <div style={{ overflow: 'hidden', borderRadius: 28 }}>
+          <div className="car-track" style={{ transform: `translateX(-${idx * 100}%)` }}>
+            {data.map((t, i) => {
+              const bg = { cream: 'var(--cream-2)', sage: 'var(--sage)', butter: 'var(--butter)', mauve: 'var(--mauve)' }[t.tone];
+              return (
+                <div key={i} style={{ flex: '0 0 100%', padding: 0 }}>
+                  <div style={{ background: bg, padding: '70px 60px', minHeight: 360 }}>
+                    <div className="serif" style={{ fontSize: 'clamp(28px, 3.5vw, 44px)', lineHeight: 1.3, letterSpacing: '-.015em', maxWidth: 980 }}>
+                      "{t.q}"
+                    </div>
+                    <div style={{ marginTop: 40, display: 'flex', alignItems: 'center', gap: 16 }}>
+                      <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--ink)', color: 'var(--cream)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>{t.i}</div>
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: 16 }}>{t.name}</div>
+                        <div style={{ fontSize: 13, color: 'var(--ink-3)' }}>{t.role} · {t.co}</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>);
+
+            })}
+          </div>
+        </div>
+
+        <div style={{ marginTop: 32, display: 'flex', alignItems: 'center', gap: 12 }}>
+          {data.map((_, i) =>
+          <button key={i} onClick={() => {setAutoplay(false);setIdx(i);}}
+          style={{ width: i === idx ? 36 : 8, height: 2, background: i === idx ? 'var(--ink)' : 'var(--cream-3)', transition: 'width .35s ease, background .35s ease' }} />
+          )}
+          <span style={{ marginLeft: 'auto', fontSize: 12, color: 'var(--mute)', fontFamily: 'IBM Plex Mono, monospace' }}>{String(idx + 1).padStart(2, '0')} / {String(data.length).padStart(2, '0')}</span>
+        </div>
+      </div>
+    </section>);
+
+}
+
+function PlatformBadges() {
+  const items = ['Google', 'Meta', 'Amazon', 'LinkedIn', 'YouTube', 'Shopify'];
+  return (
+    <section className="pad-sec" style={{ padding: '80px 0 120px' }}>
+      <div className="container" style={{ textAlign: 'center' }}>
+        <FX><div className="label" style={{ marginBottom: 24 }}>(05) — Platforms we deliver on</div></FX>
+        <FX delay={150}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
+            {items.map((p, i) =>
+            <span key={p} style={{ border: '1px solid var(--ink)', borderRadius: 999, padding: '14px 28px', fontSize: 14, letterSpacing: '.04em', fontWeight: 500, background: i % 2 ? 'var(--ink)' : 'transparent', color: i % 2 ? 'var(--cream)' : 'var(--ink)' }}>{p}</span>
+            )}
+          </div>
+        </FX>
+      </div>
+    </section>);
+
+}
+
+/* ============================================================ ABOUT PAGE */
+function AboutPage() {
+  return (
+    <>
+      <section style={{ padding: '40px 0 50px' }}>
+        <div className="container">
+          <FX><div className="label" style={{ marginBottom: 30 }}>About / The studio</div></FX>
+          <div className="hdr-grid" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 60, alignItems: 'center' }}>
+            <div>
+              <h1 className="h-massive" style={{ margin: 0, fontSize: 'clamp(50px, 8vw, 128px)', lineHeight: .94, letterSpacing: '-.04em', fontWeight: 300 }}>
+                <RevealLine>We're <span style={{ fontWeight: 800 }}>operators</span></RevealLine>
+                <RevealLine delay={120}>who run paid</RevealLine>
+                <RevealLine delay={240}>like a <span className="it" style={{ color: 'var(--tang)' }}>product.</span></RevealLine>
+              </h1>
+            </div>
+
+            {/* Right-side editorial card: studio dossier — desktop only */}
+            <FX delay={300} kind="fx-r" className="hide-mob">
+              <div style={{ background: 'var(--sage)', color: 'var(--ink)', borderRadius: 24, padding: '30px 30px 26px', position: 'relative', overflow: 'hidden' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+                  <div className="label">Studio dossier</div>
+                  <span className="mono" style={{ fontSize: 11, opacity: .6 }}>№ 026</span>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+                  {[
+                  ['Founded', '2024 · Silk Board, Bangalore'],
+                  ['Team', '12 operators, 4 disciplines'],
+                  ['Languages', 'English · Hindi · Tamil · Kannada'],
+                  ['Hours', 'Mon–Fri · 10–7 IST'],
+                  ['Currently', 'Accepting Q3 2026 retainers']].
+                  map(([k, v], i) =>
+                  <div key={k} style={{ display: 'grid', gridTemplateColumns: '90px 1fr', gap: 16, padding: '12px 0', borderTop: i ? '1px solid rgba(14,14,16,.18)' : 'none' }}>
+                      <div className="mono" style={{ fontSize: 10, letterSpacing: '.16em', textTransform: 'uppercase', opacity: .65, paddingTop: 2 }}>{k}</div>
+                      <div style={{ fontSize: 14, lineHeight: 1.45 }}>{v}</div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </FX>
+          </div>
+        </div>
+      </section>
+
+      <ExpectGrid />
+      <Story />
+      <Team />
+      <Certifications />
+      <FAQ />
+    </>);
+
+}
+
+function ExpectGrid() {
+  const items = [
+  ['Clear Roadmap', '30/60/90 plans with milestones, owners, and outcomes — visible from day one.', 'tang'],
+  ['Transparent Reporting', 'Live dashboards. No vanity metrics. Weekly written narratives.', 'cream'],
+  ['Platform Expertise', 'Senior strategists per channel — not a generalist juggling six logins.', 'sage'],
+  ['Dedicated Strategist', 'One point of contact owns your account from kickoff to renewal.', 'butter'],
+  ['Fast Execution', 'Most campaigns are live within 10–14 days of contract.', 'mauve'],
+  ['Revenue Focus', 'We measure success in attributed revenue, not impressions.', 'cream']];
+
+  return (
+    <section className="pad-sec" style={{ padding: '50px 0 120px' }}>
+      <div className="container">
+        <div className="stack-mob" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 40, marginBottom: 60 }}>
+          <div>
+            <FX><div className="label" style={{ marginBottom: 20 }}>(01) — What to expect</div></FX>
+            <h2 className="h-xl" style={{ margin: 0, fontSize: 'clamp(40px, 5.5vw, 76px)', lineHeight: 1, letterSpacing: '-.035em', fontWeight: 300, maxWidth: 800 }}>
+              <RevealLine>What you can <span className="it" style={{ color: 'var(--tang)' }}>expect</span></RevealLine>
+              <RevealLine delay={120}>working with us.</RevealLine>
+            </h2>
+          </div>
+        </div>
+        <div className="grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 18 }}>
+          {items.map((it, i) => {
+            const bg = { tang: 'var(--tang)', cream: 'var(--cream-2)', sage: 'var(--sage)', butter: 'var(--butter)', mauve: 'var(--mauve)' }[it[2]];
+            const fg = it[2] === 'tang' ? '#fff' : 'var(--ink)';
+            return (
+              <FX key={it[0]} delay={i * 100}>
+                <TiltCard intensity={4} style={{ background: bg, color: fg, padding: '36px 30px', borderRadius: 22, minHeight: 280, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                  <div className="mono" style={{ fontSize: 12, opacity: .7 }}>0{i + 1}</div>
+                  <div>
+                    <h3 className="serif" style={{ margin: 0, fontSize: 32, lineHeight: 1, letterSpacing: '-.02em' }}>{it[0]}</h3>
+                    <p style={{ marginTop: 14, fontSize: 15, lineHeight: 1.55, opacity: .8 }}>{it[1]}</p>
+                  </div>
+                </TiltCard>
+              </FX>);
+
+          })}
+        </div>
+      </div>
+    </section>);
+
+}
+
+function Story() {
+  const milestones = [
+  ['2024 Q1', 'Founded at Silk Board, Bangalore'],
+  ['2024 Q4', '50 brands across India'],
+  ['2025', '₹50Cr+ managed ad spend'],
+  ['Today', '150+ brands · 6 platforms · 1 obsession']];
+
+  return (
+    <section className="pad-sec" style={{ padding: '80px 0 140px', background: 'var(--ink)', color: 'var(--cream)' }}>
+      <div className="container">
+        <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: '.9fr 1.1fr', gap: 80, alignItems: 'flex-start' }}>
+          <FX kind="fx-l">
+            <div style={{ aspectRatio: '1/1', padding: 30, position: 'relative', background: '#1a1a1d', borderRadius: 24, overflow: 'hidden' }}>
+              <PSMonogram />
+              <div style={{ position: 'absolute', top: 20, left: 24, opacity: "0" }} className="label">PS / Monogram</div>
+              <div style={{ position: 'absolute', bottom: 20, right: 24, fontSize: 12, color: '#82827e', fontFamily: 'IBM Plex Mono, monospace' }}>est. 2024</div>
+            </div>
+          </FX>
+          <div>
+            <FX><div className="label" style={{ color: '#82827e', marginBottom: 22 }}>(02) — Our story</div></FX>
+            <h2 className="h-xl" style={{ margin: '0 0 32px', fontSize: 'clamp(36px, 4.5vw, 64px)', lineHeight: 1.05, letterSpacing: '-.035em', fontWeight: 300 }}>
+              <RevealLine>Our journey that's led</RevealLine>
+              <RevealLine delay={120}>us to <span className="it" style={{ color: 'var(--tang)' }}>you.</span></RevealLine>
+            </h2>
+            <FX delay={250}>
+              <p style={{ fontSize: 17, color: '#bbbbbf', lineHeight: 1.65, marginTop: 0 }}>
+                ThePixelScale started in 2024 at Silk Board, Bangalore with a stubborn belief: most performance agencies optimize for retainers, not revenue. We built the studio we wanted to hire — senior operators, full-funnel thinking, attribution we'd stake our name on.
+              </p>
+            </FX>
+            <FX delay={400}>
+              <p style={{ fontSize: 17, color: '#bbbbbf', lineHeight: 1.65 }}>
+                Two years in, that bet has compounded: <span style={{ color: 'var(--tang)' }}>₹50Cr+ in managed spend</span>, 150+ brands scaled, six platforms mastered. We measure the work in attributed revenue — and we're still hungry.
+              </p>
+            </FX>
+
+            <div style={{ marginTop: 50, position: 'relative', paddingLeft: 32 }}>
+              <div style={{ position: 'absolute', left: 11, top: 8, bottom: 8, width: 1, background: '#2a2a2e' }} />
+              {milestones.map((m, i) =>
+              <FX key={i} delay={i * 150} style={{ position: 'relative', padding: '16px 0' }}>
+                  <span style={{ position: 'absolute', left: -28, top: 22, width: 8, height: 8, borderRadius: '50%', background: 'var(--tang)' }} />
+                  <div className="label" style={{ color: '#82827e' }}>{m[0]}</div>
+                  <div style={{ marginTop: 6, fontSize: 19, fontWeight: 400 }}>{m[1]}</div>
+                </FX>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>);
+
+}
+
+function PSMonogram() {
+  const grid = [
+  "11111000111110",
+  "10001000100001",
+  "10001000100000",
+  "11111000111110",
+  "10000000000001",
+  "10000000000001",
+  "10000000111110",
+  "00000000000000",
+  "00111110011111",
+  "00100000010000",
+  "00111110010000",
+  "00000010011111",
+  "00111110000010",
+  "00100000011111"];
+
+  return (
+    <div style={{ width: '100%', height: '100%', display: 'grid', gridTemplateColumns: `repeat(${grid[0].length},1fr)`, gridAutoRows: '1fr', gap: 3 }}>
+      {grid.flatMap((row, r) => row.split('').map((c, x) => {
+        const colors = ['var(--tang)', 'var(--sage)', 'var(--butter)', 'var(--mauve)', 'var(--cream)'];
+        const color = c === '1' ? colors[(r + x) % colors.length] : 'rgba(255,255,255,.03)';
+        return <div key={`${r}-${x}`} style={{ background: color, aspectRatio: '1/1', borderRadius: 1 }} />;
+      }))}
+    </div>);
+
+}
+
+function Team() {
+  const team = [
+  ['AR', 'Arvind Raghavan', 'Founder & Head of Growth', 'Ex-D2C performance lead. Obsessed with attribution.', 'tang'],
+  ['NS', 'Neha Subramanian', 'VP, Paid Media', '12 yrs across Google & Meta. Architected campaigns at scale.', 'sage'],
+  ['KB', 'Kabir Bhatia', 'Director, Creative Strategy', 'Where copy meets conversion. Builds the testing engine.', 'butter'],
+  ['MJ', 'Maya Joshi', 'Head of Analytics', 'Server-side, GA4, BigQuery — full-stack measurement.', 'mauve']];
+
+  return (
+    <section className="pad-sec" style={{ padding: '140px 0' }}>
+      <div className="container">
+        <FX><div className="label" style={{ marginBottom: 22 }}>(03) — The team</div></FX>
+        <h2 className="h-xl" style={{ margin: '0 0 60px', fontSize: 'clamp(40px, 5.5vw, 76px)', lineHeight: 1, letterSpacing: '-.035em', fontWeight: 300 }}>
+          <RevealLine>Operators, <span className="it" style={{ color: 'var(--tang)' }}>not</span></RevealLine>
+          <RevealLine delay={120}>account managers.</RevealLine>
+        </h2>
+        <div className="grid-4 team-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gridAutoRows: '1fr', gap: 18 }}>
+          {team.map((p, i) => {
+            const bg = { tang: 'var(--tang)', sage: 'var(--sage)', butter: 'var(--butter)', mauve: 'var(--mauve)' }[p[4]];
+            const fg = p[4] === 'tang' ? '#fff' : 'var(--ink)';
+            return (
+              <FX key={p[1]} delay={i * 120} style={{ height: '100%' }}>
+                <TiltCard intensity={5} style={{ borderRadius: 22, padding: 28, height: '100%', minHeight: 320, background: '#fff', border: '1px solid var(--cream-3)', display: 'flex', flexDirection: 'column', gap: 28 }}>
+                  <div style={{ width: 72, height: 72, borderRadius: '50%', background: bg, color: fg, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 20, flexShrink: 0 }}>{p[0]}</div>
+                  <div>
+                    <div className="serif" style={{ fontSize: 24, letterSpacing: '-.01em', lineHeight: 1.1 }}>{p[1]}</div>
+                    <div className="label" style={{ marginTop: 8 }}>{p[2]}</div>
+                    <p style={{ marginTop: 14, fontSize: 14, color: 'var(--ink-3)', lineHeight: 1.55 }}>{p[3]}</p>
+                  </div>
+                </TiltCard>
+              </FX>);
+
+          })}
+        </div>
+      </div>
+    </section>);
+
+}
+
+function Certifications() {
+  const items = ['Google Partner', 'Meta Business Partner', 'Amazon Ads Verified', 'LinkedIn Marketing Partner'];
+  return (
+    <section className="pad-sec certs-sec" style={{ padding: '80px 0 120px' }}>
+      <div className="container" style={{ textAlign: 'center' }}>
+        <FX><div className="label" style={{ marginBottom: 30 }}>(04) — Certifications</div></FX>
+        <FX delay={120}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 }}>
+            {items.map((c) =>
+            <span key={c} style={{ border: '1px solid var(--ink)', borderRadius: 999, padding: '14px 24px', fontSize: 14, fontWeight: 500, background: '#fff' }}>{c}</span>
+            )}
+          </div>
+        </FX>
+      </div>
+    </section>);
+
+}
+
+function FAQ() {
+  const items = [
+  ['What services does ThePixelScale offer?', 'We run paid media across Google, Meta, Amazon, LinkedIn, and YouTube — plus organic social, creative strategy, and full-funnel attribution. Most clients start with one channel and expand once we hit our 90-day milestones together.'],
+  ['Which industries do you work with?', 'We are channel specialists, not industry specialists — though we have deep benches in D2C / e-commerce, B2B SaaS, lifestyle, beauty, fintech, and education. If your unit economics support paid acquisition, we are a fit.'],
+  ['What does a typical engagement look like?', 'A 30-day audit and strategy sprint, then a quarterly retainer scoped to outcomes. Retainers include a senior strategist, dedicated channel leads, creative refresh cadence, weekly written reporting, and a quarterly business review.'],
+  ['Do you handle creative and landing pages too?', 'Yes — our creative pod ships ad concepts, video scripts, static and motion assets, and landing-page wireframes that our partner devs can build. We do not do brand identity work.'],
+  ['How quickly will I see results?', 'Most accounts see structural improvements (lower CPA, better ROAS) within the first 30 days from clean-up alone. New growth — the kind that compounds — typically shows in months 2–3 after the optimization engine is fully online.']];
+
+  const [open, setOpen] = useState(0);
+  return (
+    <section className="pad-sec" style={{ padding: '80px 0 160px' }}>
+      <div className="container">
+        <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: '.65fr 1.35fr', gap: 60, alignItems: 'flex-start' }}>
+          <div>
+            <FX><div className="label" style={{ marginBottom: 22 }}>(05) — FAQ</div></FX>
+            <h2 className="h-xl" style={{ margin: 0, fontSize: 'clamp(40px, 5.5vw, 76px)', lineHeight: 1, letterSpacing: '-.035em', fontWeight: 300 }}>
+              <RevealLine>Your questions,</RevealLine>
+              <RevealLine delay={120}><span className="it" style={{ color: 'var(--tang)' }}>answered.</span></RevealLine>
+            </h2>
+          </div>
+          <div>
+            {items.map((it, i) =>
+            <FX key={i} delay={i * 100}>
+                <div className={`acc ${open === i ? 'open' : ''}`} style={{ borderTop: '1px solid var(--cream-3)', borderBottom: i === items.length - 1 ? '1px solid var(--cream-3)' : 'none' }}>
+                  <button onClick={() => setOpen(open === i ? -1 : i)} style={{ width: '100%', textAlign: 'left', padding: '28px 0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24 }}>
+                    <span style={{ display: 'flex', gap: 24, alignItems: 'baseline' }}>
+                      <span className="mono" style={{ fontSize: 13, color: 'var(--mute)' }}>0{i + 1}</span>
+                      <span style={{ fontSize: 21, fontWeight: 500, letterSpacing: '-.01em' }}>{it[0]}</span>
+                    </span>
+                    <span className="acc-icon" style={{ fontSize: 24, color: open === i ? 'var(--tang)' : 'var(--ink)', fontWeight: 200, lineHeight: 1 }}>+</span>
+                  </button>
+                  <div className="acc-body">
+                    <p style={{ margin: 0, padding: '4px 0 30px 64px', fontSize: 16, lineHeight: 1.65, color: 'var(--ink-3)', maxWidth: 760 }}>{it[1]}</p>
+                  </div>
+                </div>
+              </FX>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>);
+
+}
+
+/* ============================================================ CONTACT PAGE */
+function ContactPage() {
+  const [form, setForm] = useState({ name: '', email: '', phone: '', service: '', budget: '', message: '' });
+  const [submitted, setSubmitted] = useState(false);
+  const onSubmit = (e) => {e.preventDefault();setSubmitted(true);};
+  return (
+    <>
+      <section style={{ padding: '40px 0 80px' }}>
+        <div className="container" style={{ textAlign: 'center' }}>
+          <FX kind="fx-scale">
+            <div style={{ width: 120, height: 120, borderRadius: '50%', background: 'var(--tang)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: 30, fontSize: 38, fontFamily: 'Instrument Serif, serif', fontStyle: 'italic' }}>PS</div>
+          </FX>
+          <h1 className="h-massive" style={{ margin: 0, fontSize: 'clamp(48px, 8vw, 130px)', lineHeight: .94, letterSpacing: '-.04em', fontWeight: 300, maxWidth: 1100, marginLeft: 'auto', marginRight: 'auto' }}>
+            <RevealLine>Ready to <span style={{ fontWeight: 800 }}>scale</span>?</RevealLine>
+            <RevealLine delay={120}>Let's start a <span className="it" style={{ color: 'var(--tang)' }}>conversation.</span></RevealLine>
+          </h1>
+          <FX delay={300}>
+            <p style={{ marginTop: 32, fontSize: 20, color: 'var(--ink-3)', maxWidth: 620, marginLeft: 'auto', marginRight: 'auto', lineHeight: 1.5 }}>
+              Tell us about your brand and we'll show you exactly how we'd grow it.
+            </p>
+          </FX>
+        </div>
+      </section>
+
+      <section style={{ padding: '80px 0 140px' }}>
+        <div className="container">
+          <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr', gap: 60, alignItems: 'flex-start' }}>
+            {/* Form card */}
+            <div style={{ background: '#fff', border: '1px solid var(--cream-3)', borderRadius: 28, padding: '48px 44px' }}>
+              {submitted ?
+              <FX kind="fx-scale" style={{ textAlign: 'center', padding: '40px 0' }}>
+                  <div className="serif" style={{ fontSize: 'clamp(48px, 6vw, 84px)', letterSpacing: '-.03em' }}>Thanks <span className="it" style={{ color: 'var(--tang)' }}>—</span></div>
+                  <p style={{ marginTop: 16, fontSize: 18, color: 'var(--ink-3)' }}>We'll be in touch within one business day with a draft audit outline.</p>
+                </FX> :
+
+              <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+                  <FX><Field label="Name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} /></FX>
+                  <FX delay={80}><Field label="Email" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} /></FX>
+                  <FX delay={160}><Field label="Phone" value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} /></FX>
+                  <FX delay={240}><Field label="Service" select options={['Google Ads', 'Meta Ads', 'Amazon Ads', 'LinkedIn', 'YouTube', 'Social Media', 'Website Building', 'Full Funnel']} value={form.service} onChange={(v) => setForm({ ...form, service: v })} /></FX>
+                  <FX delay={320}><Field label="Monthly Budget" select options={['Under ₹1L', '₹1L–5L', '₹5L–15L', '₹15L–50L', '₹50L+']} value={form.budget} onChange={(v) => setForm({ ...form, budget: v })} /></FX>
+                  <FX delay={400}><Field label="Tell us about your business" textarea value={form.message} onChange={(v) => setForm({ ...form, message: v })} /></FX>
+                  <FX delay={500}>
+                    <button type="submit" style={{ width: '100%', padding: '22px', background: 'var(--ink)', color: 'var(--cream)', fontSize: 16, fontWeight: 600, borderRadius: 999, transition: 'background .35s ease, color .35s ease' }}
+                  onMouseEnter={(e) => {e.currentTarget.style.background = 'var(--tang)';}}
+                  onMouseLeave={(e) => {e.currentTarget.style.background = 'var(--ink)';}}>
+                    
+                      Send Message <span style={{ marginLeft: 12 }}>→</span>
+                    </button>
+                  </FX>
+                </form>
+              }
+            </div>
+            {/* Info column */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+              <FX>
+                <div className="tile tang" style={{ padding: 32, borderRadius: 22, color: '#fff' }}>
+                  <div className="label" style={{ color: 'rgba(255,255,255,.7)', marginBottom: 14 }}>Email us</div>
+                  <a href="mailto:hello@thepixelscale.com" className="serif" style={{ fontSize: 26, letterSpacing: '-.01em', lineHeight: 1.2 }}>hello@<br />thepixelscale.com</a>
+                </div>
+              </FX>
+              <FX delay={120}>
+                <div className="tile" style={{ padding: 32, borderRadius: 22, background: '#fff' }}>
+                  <div className="label" style={{ marginBottom: 14 }}>Phone</div>
+                  <div className="serif" style={{ fontSize: 30, letterSpacing: '-.01em' }}>+91 9688238330</div>
+                </div>
+              </FX>
+              <FX delay={200}>
+                <div className="tile sage" style={{ padding: 32, borderRadius: 22 }}>
+                  <div className="label" style={{ marginBottom: 14 }}>Studio</div>
+                  <div style={{ fontSize: 17, lineHeight: 1.55 }}>Silk Board, Bangalore<br />Mon–Fri · 10AM–7PM IST</div>
+                </div>
+              </FX>
+              <FX delay={280}>
+                <div className="tile" style={{ padding: 32, borderRadius: 22, background: 'var(--cream-2)' }}>
+                  <div className="label" style={{ marginBottom: 14 }}>Social</div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {['LinkedIn', 'Instagram', 'X', 'YouTube'].map((s) =>
+                    <a key={s} href="#" style={{ padding: '7px 14px', border: '1px solid var(--ink)', borderRadius: 999, fontSize: 13, fontFamily: 'IBM Plex Mono, monospace' }}>{s} <span className="no-emoji">{'\u2197\uFE0E'}</span></a>
+                    )}
+                  </div>
+                </div>
+              </FX>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>);
+
+}
+
+function Field({ label, value, onChange, type = 'text', textarea, select, options = [] }) {
+  const [focused, setFocused] = useState(false);
+  const filled = String(value || '').length > 0;
+  const cls = `field ${focused ? 'focused' : ''} ${filled ? 'filled' : ''}`;
+  return (
+    <div className={cls}>
+      <label>{label}</label>
+      {textarea ?
+      <textarea value={value} onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} /> :
+      select ?
+      <select value={value} onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
+          <option value=""></option>
+          {options.map((o) => <option key={o} value={o}>{o}</option>)}
+        </select> :
+
+      <input type={type} value={value} onChange={(e) => onChange(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} />
+      }
+      <span className="bar" />
+    </div>);
+
+}
+
+/* ============================================================ APP */
+function ScrollProgress() {
+  const [pct, setPct] = useState(0);
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      setPct(max > 0 ? (h.scrollTop / max) * 100 : 0);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return <div className="scroll-progress" style={{ width: `${pct}%` }} />;
+}
+
+function App() {
+  const [page, setPage] = useState('home');
+  const [shown, setShown] = useState(true);
+  const [scrolled, setScrolled] = useState(false);
+  const [mobOpen, setMobOpen] = useState(false);
+
+  const handleSetPage = useCallback((p) => {
+    if (p === page) return;
+    setShown(false);
+    setTimeout(() => {
+      setPage(p);
+      window.scrollTo(0, 0);
+      requestAnimationFrame(() => setShown(true));
+    }, 320);
+  }, [page]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <div data-screen-label={`${page}`}>
+      <CustomCursor />
+      <ScrollProgress />
+      <Nav page={page} setPage={handleSetPage} scrolled={scrolled} mobOpen={mobOpen} setMobOpen={setMobOpen} />
+      <main className={`page ${shown ? 'shown' : ''}`}>
+        {page === 'home' && <HomePage setPage={handleSetPage} />}
+        {page === 'services' && <ServicesPage />}
+        {page === 'cases' && <CasesPage />}
+        {page === 'about' && <AboutPage />}
+        {page === 'contact' && <ContactPage />}
+      </main>
+      <Footer setPage={handleSetPage} />
+      <WhatsApp />
+    </div>);
+
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
